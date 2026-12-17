@@ -6,8 +6,6 @@ import {
   contributionLevel,
   isAutomatedCommit,
   languageShares,
-  legacyContributionCells,
-  legacyRecentCommits,
   mapRestCommits,
   mergeRepoCommits,
   monthsBefore,
@@ -209,21 +207,6 @@ describe("mergeRepoCommits", () => {
     expect(merged).toHaveLength(20);
     expect(merged.filter((c: { repo: string }) => c.repo === "b")).toHaveLength(10);
   });
-
-  it("feeds the legacy Commit[] shim with the newest six", () => {
-    const merged = mergeRepoCommits([
-      Array.from({ length: 8 }, (_, i) => commit("a", `sha00${i}xyz`, `2026-10-0${i + 1}T00:00:00Z`)),
-    ]);
-    const legacy = legacyRecentCommits(merged);
-    expect(legacy).toHaveLength(6);
-    expect(legacy[0]).toEqual({
-      hash: "sha007",
-      message: "sha007xyz",
-      dateIso: "2026-10-08T00:00:00Z",
-      url: "sha007xyz",
-    });
-    expect(legacyRecentCommits(merged, 2)).toHaveLength(2);
-  });
 });
 
 describe("contributionLevel", () => {
@@ -268,13 +251,6 @@ describe("toContributionWeeks", () => {
     ]);
     expect(weeks[1].map((d: { level: number }) => d.level)).toEqual([0, 2, 2, 3, 3, 4, 4]);
     expect(weeks[1][0].date).toBe("2025-12-21");
-  });
-
-  it("flattens the last N weeks into the legacy cell strip", () => {
-    const weeks = toContributionWeeks(graphqlWeeks);
-    expect(legacyContributionCells(weeks, 1)).toHaveLength(7);
-    expect(legacyContributionCells(weeks)).toHaveLength(9);
-    expect(legacyContributionCells(weeks)[0]).toEqual({ level: 1, count: 2, date: "2025-12-19" });
   });
 });
 

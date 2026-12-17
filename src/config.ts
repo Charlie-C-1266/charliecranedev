@@ -11,10 +11,6 @@ export const siteConfig: SiteConfig = {
     brand: "charliecrane",
     brandTld: ".dev",
     email: "hello@charliecrane.dev",
-    // Real GitHub account, used for the live API calls.
-    githubUsername: "Charlie-C-1266",
-    // Display handle shown in the GitHub panel (branding, not the API login).
-    githubHandle: "@Charlie-C-1266",
     githubUrl: "https://github.com/Charlie-C-1266",
   },
   seo: {
@@ -48,7 +44,6 @@ export const siteConfig: SiteConfig = {
       activity: "~/activity",
       writing: "~/writing",
     },
-    github: { title: "github", profileLink: "view profile →" },
     writingEmpty: "coming soon",
   },
   // Keep these in the order their sections appear on the page (an e2e test
@@ -104,6 +99,21 @@ export const siteConfig: SiteConfig = {
     intro: "What I'm reaching for most right now",
     items: generatedTools,
     languageCaption: "Share of code across repos I've pushed to since {month}",
+  },
+  // Activity band. The numbers, calendar and commits are baked from GitHub at
+  // build (src/github-activity.generated.ts); the filter repos are curated in
+  // content/activity-repos.json.
+  activity: {
+    live: "Live from GitHub",
+    contributions: " contributions in the last year",
+    separator: " · ",
+    publicRepos: " public repos",
+    statusIdle: "Hover a day for detail",
+    legendLess: "less",
+    legendMore: "more",
+    allRepos: "All repos",
+    filterLabel: "Filter commits by repo",
+    viewAll: "View all on GitHub ↗",
   },
   // Generated from content/blog/*.md at build time (see scripts/blog.mjs).
   // Empty until a post exists — the writing section then shows "coming soon".

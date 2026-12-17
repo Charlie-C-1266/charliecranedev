@@ -288,16 +288,6 @@ describe("renderManifest", () => {
     expect(committedHasCalendar(source)).toBe(true);
   });
 
-  it("keeps the legacy shims: the newest six commits and the last 15 weeks, flattened", () => {
-    const recent = source.slice(source.indexOf("recentCommits"), source.indexOf("contributionCells"));
-    expect(recent.match(/"hash":/g)).toHaveLength(6);
-    expect(recent).toContain('{"hash":"999999","message":"change 9"');
-    const cells = source.slice(source.indexOf("contributionCells"));
-    expect(cells.match(/"level":/g)).toHaveLength(15);
-    expect(cells).toContain('{"level":1,"count":5,"date":"w5"}');
-    expect(cells).not.toContain('"date":"w4"');
-  });
-
   it("writes empty arrays inline", () => {
     const empty = renderManifest({
       activityRepos: [],
@@ -311,7 +301,9 @@ describe("renderManifest", () => {
       generatedAt: NOW.toISOString(),
     });
     expect(empty).toContain("export const repoCommits: RepoCommit[] = [];");
-    expect(empty).toContain("export const contributionCells: ContributionCell[] = [];");
+    expect(empty).toContain("export const contributionWeeks: ContributionWeek[] = [];");
+    expect(empty).not.toContain("contributionCells");
+    expect(empty).not.toContain("recentCommits");
     expect(committedHasCalendar(empty)).toBe(false);
   });
 });

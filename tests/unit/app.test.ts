@@ -4,15 +4,9 @@ import { siteConfig } from "../../src/config.js";
 import { renderHeader } from "../../src/sections/header.js";
 import { seedActivity } from "../../src/seed.js";
 import { ThemeController } from "../../src/theme.js";
-import type { ActivityData } from "../../src/types.js";
-import { fakeMedia, MemoryStorage } from "./helpers.js";
+import { activityFixture, fakeMedia, MemoryStorage } from "./helpers.js";
 
-const activity: ActivityData = {
-  commits: [{ hash: "abc123", message: "baked: commit", dateIso: "2026-08-24T11:55:00Z" }],
-  github: { ...seedActivity.github, repoCount: 42 },
-  languages: seedActivity.languages,
-  languageSince: seedActivity.languageSince,
-};
+const activity = activityFixture({ publicRepoCount: 42 });
 
 function makeTheme(): ThemeController {
   return new ThemeController({
@@ -56,8 +50,8 @@ describe("mountApp", () => {
 
     expect(root.classList.contains("app")).toBe(true);
     expect(root.querySelector("header.site-header")).not.toBeNull();
-    expect(root.querySelector(".commit__hash")?.textContent).toBe("abc123");
-    expect(root.querySelector('[data-testid="github-caption"]')?.textContent).toContain("42");
+    expect(root.querySelector(".commit__sha")?.textContent).toBe("aaaaaa");
+    expect(root.querySelector('[data-testid="activity-headline"]')?.textContent).toContain("42 public repos");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
     root.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]')?.click();

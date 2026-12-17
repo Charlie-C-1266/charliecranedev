@@ -22,7 +22,7 @@ export function renderPage(config: SiteConfig, data: ActivityData): HTMLElement[
       renderHero(config.hero),
       renderAbout(config.about, config.ui.sectionLabels.about),
       renderTools(config.tools, config.ui.sectionLabels.tools, { shares: data.languages, since: data.languageSince }),
-      renderActivity(config, data),
+      renderActivity(data, config.activity, config.ui.sectionLabels.activity),
       renderWriting(config.posts, config.ui),
     ],
   });

@@ -7,7 +7,6 @@ describe("siteConfig", () => {
     expect(identity.brand).toBe("charliecrane");
     expect(identity.brandTld).toBe(".dev");
     expect(identity.email).toBe("hello@charliecrane.dev");
-    expect(identity.githubUsername).toBeTruthy();
     expect(identity.githubUrl).toMatch(/^https:\/\/github\.com\//);
   });
 
@@ -82,7 +81,6 @@ describe("siteConfig", () => {
       activity: "~/activity",
       writing: "~/writing",
     });
-    expect(ui.github.title).toBeTruthy();
     expect(ui.writingEmpty).toBeTruthy();
   });
 

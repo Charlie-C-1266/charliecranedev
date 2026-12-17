@@ -19,10 +19,6 @@
 const SHORT_SHA_LENGTH = 6;
 /** Commits kept per filter repo (the brief's cap). */
 export const COMMITS_PER_REPO = 10;
-/** Weeks flattened into the legacy `contributionCells` strip. */
-const LEGACY_WEEK_COUNT = 15;
-/** Commits in the legacy `recentCommits` feed (the "All repos" view). */
-const LEGACY_COMMIT_LIMIT = 6;
 /** Repos listed when computing language shares. */
 const LANGUAGE_REPO_PAGE = 50;
 /** How far back a push still counts towards the language bar. */
@@ -118,16 +114,6 @@ export function mergeRepoCommits(perRepo) {
     .sort(newestFirst);
 }
 
-/** Legacy `Commit[]` feed (src/types.ts shape) for the current renderers: the newest `limit` merged commits. */
-export function legacyRecentCommits(repoCommits, limit = LEGACY_COMMIT_LIMIT) {
-  return repoCommits.slice(0, limit).map((c) => ({
-    hash: c.shortSha,
-    message: c.message,
-    dateIso: c.dateIso,
-    url: c.url,
-  }));
-}
-
 // ---------------------------------------------------------------------------
 // Contribution calendar
 // ---------------------------------------------------------------------------
@@ -150,14 +136,6 @@ export function toContributionWeeks(weeks) {
       level: contributionLevel(day.contributionCount),
     })),
   );
-}
-
-/** Legacy `ContributionCell[]` strip for the current renderers: the last `weekCount` weeks, flattened. */
-export function legacyContributionCells(weeks, weekCount = LEGACY_WEEK_COUNT) {
-  return weeks
-    .slice(-weekCount)
-    .flat()
-    .map((day) => ({ level: day.level, count: day.count, date: day.date }));
 }
 
 // ---------------------------------------------------------------------------
@@ -347,7 +325,6 @@ export function renderManifest(data) {
 // rebuild. The calendar needs a token (GITHUB_TOKEN or GH_CONTRIB_TOKEN); it is
 // empty without one, never invented. A failed fetch keeps the last committed file.
 import type { ContributionWeek, LanguageShare, RepoCommit } from "./github/activity-types.js";
-import type { Commit, ContributionCell } from "./types.js";
 
 /** The curated repo filter, in display order (the UI adds "All repos" first). */
 export const activityRepos: string[] = ${JSON.stringify(data.activityRepos)};
@@ -375,13 +352,5 @@ export const languageSince = ${JSON.stringify(data.languageSince)};
 
 /** When this data was baked (ISO). */
 export const generatedAt = ${JSON.stringify(data.generatedAt)};
-
-// --- Legacy shims for the current renderers (via src/seed.ts); removed when the UI switches over. ---
-
-/** @deprecated The newest ${LEGACY_COMMIT_LIMIT} of \`repoCommits\`, in the old \`Commit\` shape. */
-export const recentCommits: Commit[] = [${rows(legacyRecentCommits(data.repoCommits))}];
-
-/** @deprecated The last ${LEGACY_WEEK_COUNT} weeks of \`contributionWeeks\`, flattened. */
-export const contributionCells: ContributionCell[] = [${rows(legacyContributionCells(data.contributionWeeks))}];
 `;
 }

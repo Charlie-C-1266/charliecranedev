@@ -2,13 +2,10 @@
 // the file when emitting JavaScript. Everything the UI renders is described
 // here, so a typo in the data or a render function is caught before it ships.
 
-import type { LanguageShare } from "./github/activity-types.js";
+import type { ContributionWeek, LanguageShare, RepoCommit } from "./github/activity-types.js";
 
 /** The only piece of persistent UI state. */
 export type Theme = "light" | "dark";
-
-/** GitHub contribution-cell intensity, 0 (empty) … 4 (hottest). */
-export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 
 /** A link shown in the nav or elsewhere. */
 export interface NavItem {
@@ -37,10 +34,6 @@ export interface Identity {
   brandTld: string;
   /** Primary contact address (used for all `mailto:` links). */
   email: string;
-  /** Real GitHub account used for the live API (e.g. "Charlie-C-1266"). */
-  githubUsername: string;
-  /** Display handle shown in the GitHub panel (e.g. "@Charlie-C-1266"). */
-  githubHandle: string;
   /** Public GitHub profile URL. */
   githubUrl: string;
 }
@@ -76,6 +69,29 @@ export interface ToolsContent {
    * bar's window starts, from the baked `languageSince`.
    */
   languageCaption: string;
+}
+
+/** Activity section copy. The figures themselves come from {@link ActivityData}. */
+export interface ActivityContent {
+  /** Beside the accent dot in the label column, e.g. "Live from GitHub". */
+  live: string;
+  /** After the bold contribution total, e.g. " contributions in the last year". */
+  contributions: string;
+  /** Between the two headline figures, e.g. " · ". */
+  separator: string;
+  /** After the bold repo count, e.g. " public repos". */
+  publicRepos: string;
+  /** The status line when no day is hovered or focused, e.g. "Hover a day for detail". */
+  statusIdle: string;
+  /** Calendar legend ends, e.g. "less" and "more". */
+  legendLess: string;
+  legendMore: string;
+  /** The first filter button, e.g. "All repos". */
+  allRepos: string;
+  /** The filter group's accessible name, e.g. "Filter commits by repo". */
+  filterLabel: string;
+  /** The profile link under the commit list, e.g. "View all on GitHub ↗". */
+  viewAll: string;
 }
 
 /** A single labelled highlight row in the About section (term → detail). */
@@ -153,13 +169,6 @@ export interface UiLabels {
     /** Writing section, e.g. "~/writing". */
     writing: string;
   };
-  /** GitHub panel (activity section). */
-  github: {
-    /** Panel heading, e.g. "github". */
-    title: string;
-    /** Profile link label, e.g. "view profile →". */
-    profileLink: string;
-  };
   /** Placeholder shown in the writing section when there are no posts yet. */
   writingEmpty: string;
 }
@@ -216,45 +225,28 @@ export interface SiteConfig {
   hero: HeroContent;
   about: AboutContent;
   tools: ToolsContent;
+  activity: ActivityContent;
   posts: Post[];
   footer: FooterContent;
 }
 
 /**
- * A commit row in the activity commit list. The timestamp is carried as a raw ISO
- * string, NOT a pre-formatted "2h ago": the age is computed at render time so a
- * statically built page never claims a two-week-old commit was "just now".
+ * Everything the Tools language bar and the Activity section show, baked from
+ * GitHub at build time (src/github-activity.generated.ts, via src/seed.ts).
+ * Commit times are raw ISO strings: their relative age is worked out at render
+ * against the visitor's clock, so an old build never claims "just now".
  */
-export interface Commit {
-  hash: string;
-  message: string;
-  /** Commit authorship time, ISO 8601. Formatted for display by the renderer. */
-  dateIso: string;
-  url?: string;
-}
-
-/** One cell of the GitHub contribution heat grid. */
-export interface ContributionCell {
-  level: HeatLevel;
-  /** Contribution count for the day (used for the hover title / a11y). */
-  count: number;
-  /** ISO date of the cell, when known. */
-  date?: string;
-}
-
-/** Everything shown in the GitHub panel (section 5, right). */
-export interface GitHubSummary {
-  handle: string;
-  profileUrl: string;
-  contributions: ContributionCell[];
-  contributionCount: number;
-  repoCount: number;
-}
-
-/** The live-capable data shown in the recent-activity section. */
 export interface ActivityData {
-  commits: Commit[];
-  github: GitHubSummary;
+  /** The curated filter repos, in display order ("All repos" is added first by the UI). */
+  repos: string[];
+  /** Human commits from those repos, newest first (at most 10 per repo). */
+  commits: RepoCommit[];
+  /** The last year's calendar, one Sunday-first column per week (empty without a build token). */
+  weeks: ContributionWeek[];
+  /** Contributions in the last year. */
+  contributionTotal: number;
+  publicRepoCount: number;
+  profileUrl: string;
   /** Language-bar shares (TypeScript, Python, CSS, Other); empty when unknown. */
   languages: LanguageShare[];
   /** Start of the language bar's window, `YYYY-MM-DD`. */
