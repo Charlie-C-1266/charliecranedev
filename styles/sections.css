@@ -1,5 +1,6 @@
 /*
- * The hero, the shared section shell (brief §3), plus the About section's content.
+ * The hero, the shared section shell (brief §3) and the section hover (§5),
+ * plus the About section's content.
  *
  * Shell markup (src/sections/shell.ts):
  *   section.section#<id>
@@ -52,6 +53,17 @@
   border-top: 1px solid var(--rule);
 }
 
+/* The accent line that grows across the top rule on hover. */
+.section::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+}
+
 .section__label-col {
   flex: 0 0 var(--label-col);
 }
@@ -73,6 +85,34 @@
   margin-top: 8px;
   color: var(--muted);
   font-size: var(--text-label);
+}
+
+/* ------------------------------------------------------ section hover §5 -- */
+
+@media (hover: hover) {
+  .section {
+    transition: background-color 350ms ease;
+  }
+
+  .section::before {
+    transition: width 500ms var(--ease-line);
+  }
+
+  .section__label {
+    transition: color 250ms ease;
+  }
+
+  .section:hover {
+    background-color: var(--hover);
+  }
+
+  .section:hover::before {
+    width: 100%;
+  }
+
+  .section:hover .section__label {
+    color: var(--accent);
+  }
 }
 
 /* ----------------------------------------------------------------- about -- */
@@ -143,5 +183,13 @@
 
   .about__detail {
     margin-bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .section::before,
+  .section__label {
+    transition: none;
   }
 }
