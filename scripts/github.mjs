@@ -220,7 +220,7 @@ export function createGitHubClient(options = {}) {
   const fetchImpl = options.fetch ?? fetch;
   const base = options.baseUrl ?? "https://api.github.com";
   const graphqlUrl = options.graphqlUrl ?? `${base}/graphql`;
-  const headers = { Accept: "application/vnd.github+json", "User-Agent": "testingcharlie-build" };
+  const headers = { Accept: "application/vnd.github+json", "User-Agent": "charliecranedev-build" };
   if (options.token) headers.Authorization = `bearer ${options.token}`;
 
   return {

@@ -2,8 +2,7 @@
 
 Personal site for **Charlie Crane** — senior test engineer, automation & DevOps,
 served at <https://charliecrane.dev> (the old domain 308-redirects here; see
-`vercel.json`). The repo is still called `testingcharlie`. A
-calm, single-page site: a short bio, the tools I'm reaching for (with a
+`vercel.json`). A calm, single-page site: a short bio, the tools I'm reaching for (with a
 language bar computed from my repos), real GitHub activity (a full-year
 contribution calendar, a repo filter and recent commits, all baked at build
 time and refreshed nightly) and the writing list. Light (ivory) and dark

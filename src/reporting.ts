@@ -41,7 +41,7 @@ export function messageOf(error: unknown): string {
  */
 export function createErrorReporter(win: ReportingWindow): ErrorReporter {
   return (context, error) => {
-    win.console?.error?.(`[testingcharlie] ${context}:`, error);
+    win.console?.error?.(`[charliecranedev] ${context}:`, error);
     try {
       win.va?.("event", { name: "client_error", data: { context, message: messageOf(error) } });
     } catch {

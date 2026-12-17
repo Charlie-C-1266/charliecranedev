@@ -2,11 +2,11 @@
 title: "Hello, world: how this blog works"
 date: 2026-07-17
 blurb: "A quick tour of the write-in-Markdown, render-at-build-time flow that powers these posts."
-description: "How the testingcharlie blog turns a Markdown file into a fast, static, CSP-safe page — no framework, no client-side rendering."
+description: "How the charliecrane.dev blog turns a Markdown file into a fast, static, CSP-safe page — no framework, no client-side rendering."
 tags: [meta, tooling]
 ---
 
-Welcome to the first post on **testingcharlie**. This one is a placeholder, but
+Welcome to the first post on **charliecrane.dev**. This one is a placeholder, but
 it doubles as documentation for how the blog itself is built — so when I write
 the real first post, the flow is already proven.
 
@@ -35,7 +35,7 @@ posts at build time keeps every one of those properties intact:
 ## What Markdown gives you
 
 You get the usual toolkit. Headings, **bold**, _italics_, and `inline code`
-all work. Links are automatic: [the repo lives here](https://github.com/Charlie-C-1266/testingcharlie).
+all work. Links are automatic: [the repo lives here](https://github.com/Charlie-C-1266/charliecranedev).
 
 Lists too:
 

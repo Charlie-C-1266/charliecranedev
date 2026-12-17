@@ -5,10 +5,11 @@
 import type { ContributionWeek, LanguageShare, RepoCommit } from "./github/activity-types.js";
 
 /** The curated repo filter, in display order (the UI adds "All repos" first). */
-export const activityRepos: string[] = ["PiLedger","Testing_Template","testingcharlie","github-stats"];
+export const activityRepos: string[] = ["PiLedger","Testing_Template","charliecranedev","github-stats"];
 
 /** Human commits from the filter repos (≤10 each), merged newest first. */
 export const repoCommits: RepoCommit[] = [
+  {"repo":"charliecranedev","sha":"7d75591408a7a360818de0eba515880148ebc597","shortSha":"7d7559","message":"Redesign for charliecrane.dev: minimalist homepage, live GitHub data, light/dark theme (#83)","dateIso":"2026-12-17T20:30:44Z","url":"https://github.com/Charlie-C-1266/charliecranedev/commit/7d75591408a7a360818de0eba515880148ebc597"},
   {"repo":"github-stats","sha":"896270ab40068f5ac986bae984f39f80fcb8836c","shortSha":"896270","message":"Update main.yml","dateIso":"2026-12-08T18:00:43Z","url":"https://github.com/Charlie-C-1266/github-stats/commit/896270ab40068f5ac986bae984f39f80fcb8836c"},
   {"repo":"PiLedger","sha":"b9da8c50ac41abd2f0a94602677852068997f7ef","shortSha":"b9da8c","message":"Split the frontend bundle by route and vendor (#213)","dateIso":"2026-12-03T20:31:32Z","url":"https://github.com/Charlie-C-1266/PiLedger/commit/b9da8c50ac41abd2f0a94602677852068997f7ef"},
   {"repo":"PiLedger","sha":"27881329d4f8050a17021268ab1d763c4b8336f2","shortSha":"278813","message":"Update dependencies and add Dependabot + npm audit (#212)","dateIso":"2026-12-03T20:09:21Z","url":"https://github.com/Charlie-C-1266/PiLedger/commit/27881329d4f8050a17021268ab1d763c4b8336f2"},
@@ -16,11 +17,11 @@ export const repoCommits: RepoCommit[] = [
   {"repo":"PiLedger","sha":"64d498d0ebf2d538e0cebaa993c7402645cf5ba1","shortSha":"64d498","message":"Run start.sh from uv's .venv, falling back to venv/ (#210)","dateIso":"2026-12-03T19:30:40Z","url":"https://github.com/Charlie-C-1266/PiLedger/commit/64d498d0ebf2d538e0cebaa993c7402645cf5ba1"},
   {"repo":"Testing_Template","sha":"3c93ab57d87e54445a0721875dde3eec566edbee","shortSha":"3c93ab","message":"Add an optional-package picker and an MIT license","dateIso":"2026-11-25T20:12:44Z","url":"https://github.com/Charlie-C-1266/Testing_Template/commit/3c93ab57d87e54445a0721875dde3eec566edbee"},
   {"repo":"Testing_Template","sha":"45bcd1a20f299e9dd8006f007c986dd5041a6fc8","shortSha":"45bcd1","message":"Make the template ready to use: agents, docs, workflows, version bumps","dateIso":"2026-11-25T20:02:50Z","url":"https://github.com/Charlie-C-1266/Testing_Template/commit/45bcd1a20f299e9dd8006f007c986dd5041a6fc8"},
-  {"repo":"testingcharlie","sha":"bd3db40eaeb05d56ec11e1d3ef8001db3e3d62b5","shortSha":"bd3db4","message":"Drop the header build status and order nav links by page position (#74)","dateIso":"2026-11-25T18:31:27Z","url":"https://github.com/Charlie-C-1266/testingcharlie/commit/bd3db40eaeb05d56ec11e1d3ef8001db3e3d62b5"},
-  {"repo":"testingcharlie","sha":"2529f9658c2bedb8b4bf27d82077a1b4de820a96","shortSha":"2529f9","message":"Rename the \"$ ~/more-work\" section prompt to \"$ ~/work\" (#73)","dateIso":"2026-11-25T18:13:49Z","url":"https://github.com/Charlie-C-1266/testingcharlie/commit/2529f9658c2bedb8b4bf27d82077a1b4de820a96"},
-  {"repo":"testingcharlie","sha":"31f1262a1b90cd170f4d6e99be49ee945635b9e8","shortSha":"31f126","message":"Pin the pipeline status to the panel's top-right corner (#72)","dateIso":"2026-11-25T18:13:32Z","url":"https://github.com/Charlie-C-1266/testingcharlie/commit/31f1262a1b90cd170f4d6e99be49ee945635b9e8"},
-  {"repo":"testingcharlie","sha":"59857cac6a300bf7ef8376e49a9c255dfd90b779","shortSha":"59857c","message":"Drop the \"ci/cd pipeline\" title from the hero pipeline panel (#71)","dateIso":"2026-11-25T18:04:28Z","url":"https://github.com/Charlie-C-1266/testingcharlie/commit/59857cac6a300bf7ef8376e49a9c255dfd90b779"},
-  {"repo":"testingcharlie","sha":"3dee343c004aa6bb5471358322a8a34b16cc406a","shortSha":"3dee34","message":"Simplify the banner to things I actually work on (#70)","dateIso":"2026-11-25T17:43:58Z","url":"https://github.com/Charlie-C-1266/testingcharlie/commit/3dee343c004aa6bb5471358322a8a34b16cc406a"},
+  {"repo":"charliecranedev","sha":"bd3db40eaeb05d56ec11e1d3ef8001db3e3d62b5","shortSha":"bd3db4","message":"Drop the header build status and order nav links by page position (#74)","dateIso":"2026-11-25T18:31:27Z","url":"https://github.com/Charlie-C-1266/charliecranedev/commit/bd3db40eaeb05d56ec11e1d3ef8001db3e3d62b5"},
+  {"repo":"charliecranedev","sha":"2529f9658c2bedb8b4bf27d82077a1b4de820a96","shortSha":"2529f9","message":"Rename the \"$ ~/more-work\" section prompt to \"$ ~/work\" (#73)","dateIso":"2026-11-25T18:13:49Z","url":"https://github.com/Charlie-C-1266/charliecranedev/commit/2529f9658c2bedb8b4bf27d82077a1b4de820a96"},
+  {"repo":"charliecranedev","sha":"31f1262a1b90cd170f4d6e99be49ee945635b9e8","shortSha":"31f126","message":"Pin the pipeline status to the panel's top-right corner (#72)","dateIso":"2026-11-25T18:13:32Z","url":"https://github.com/Charlie-C-1266/charliecranedev/commit/31f1262a1b90cd170f4d6e99be49ee945635b9e8"},
+  {"repo":"charliecranedev","sha":"59857cac6a300bf7ef8376e49a9c255dfd90b779","shortSha":"59857c","message":"Drop the \"ci/cd pipeline\" title from the hero pipeline panel (#71)","dateIso":"2026-11-25T18:04:28Z","url":"https://github.com/Charlie-C-1266/charliecranedev/commit/59857cac6a300bf7ef8376e49a9c255dfd90b779"},
+  {"repo":"charliecranedev","sha":"3dee343c004aa6bb5471358322a8a34b16cc406a","shortSha":"3dee34","message":"Simplify the banner to things I actually work on (#70)","dateIso":"2026-11-25T17:43:58Z","url":"https://github.com/Charlie-C-1266/charliecranedev/commit/3dee343c004aa6bb5471358322a8a34b16cc406a"},
   {"repo":"PiLedger","sha":"546738989b0cdb655a364acecfa34e077bdeb046","shortSha":"546738","message":"Keep shared frontend code from importing screens (#209)","dateIso":"2026-11-13T23:46:51Z","url":"https://github.com/Charlie-C-1266/PiLedger/commit/546738989b0cdb655a364acecfa34e077bdeb046"},
   {"repo":"PiLedger","sha":"3883002590ba7dda2eec1d6a454d4b2762220c91","shortSha":"388300","message":"Insert every transaction through one helper (#208)","dateIso":"2026-11-13T23:43:54Z","url":"https://github.com/Charlie-C-1266/PiLedger/commit/3883002590ba7dda2eec1d6a454d4b2762220c91"},
   {"repo":"PiLedger","sha":"ee8c7c974479acc88307c8bcf0c6842cb749e52c","shortSha":"ee8c7c","message":"Apply transfer rules in one place, with service domain errors (#207)","dateIso":"2026-11-13T23:41:41Z","url":"https://github.com/Charlie-C-1266/PiLedger/commit/ee8c7c974479acc88307c8bcf0c6842cb749e52c"},
@@ -85,23 +86,23 @@ export const contributionWeeks: ContributionWeek[] = [
   [{"date":"2026-11-22","count":1,"level":1},{"date":"2026-11-23","count":9,"level":2},{"date":"2026-11-24","count":12,"level":3},{"date":"2026-11-25","count":59,"level":4},{"date":"2026-11-26","count":10,"level":3},{"date":"2026-11-27","count":4,"level":2},{"date":"2026-11-28","count":3,"level":1}],
   [{"date":"2026-11-29","count":2,"level":1},{"date":"2026-11-30","count":21,"level":4},{"date":"2026-12-01","count":4,"level":2},{"date":"2026-12-02","count":1,"level":1},{"date":"2026-12-03","count":23,"level":4},{"date":"2026-12-04","count":22,"level":4},{"date":"2026-12-05","count":7,"level":2}],
   [{"date":"2026-12-06","count":2,"level":1},{"date":"2026-12-07","count":41,"level":4},{"date":"2026-12-08","count":6,"level":2},{"date":"2026-12-09","count":1,"level":1},{"date":"2026-12-10","count":3,"level":1},{"date":"2026-12-11","count":3,"level":1},{"date":"2026-12-12","count":1,"level":1}],
-  [{"date":"2026-12-13","count":6,"level":2},{"date":"2026-12-14","count":0,"level":0},{"date":"2026-12-15","count":0,"level":0},{"date":"2026-12-16","count":0,"level":0},{"date":"2026-12-17","count":0,"level":0}],
+  [{"date":"2026-12-13","count":6,"level":2},{"date":"2026-12-14","count":0,"level":0},{"date":"2026-12-15","count":0,"level":0},{"date":"2026-12-16","count":0,"level":0},{"date":"2026-12-17","count":4,"level":2}],
 ];
 
 /** Contributions in the last year (0 without a build token). */
-export const contributionTotal = 1152;
+export const contributionTotal = 1156;
 
 /** Public repository count. */
-export const publicRepoCount = 11;
+export const publicRepoCount = 12;
 
 /** Canonical GitHub profile URL. */
 export const profileUrl = "https://github.com/Charlie-C-1266";
 
 /** Share of code across public, non-fork repos pushed since `languageSince` (sums to 100; empty if none). */
 export const languageShares: LanguageShare[] = [
-  {"name":"TypeScript","percent":46.5},
-  {"name":"Python","percent":42.9},
-  {"name":"CSS","percent":6.9},
+  {"name":"TypeScript","percent":45.9},
+  {"name":"Python","percent":43.6},
+  {"name":"CSS","percent":6.8},
   {"name":"Other","percent":3.7},
 ];
 
@@ -109,4 +110,4 @@ export const languageShares: LanguageShare[] = [
 export const languageSince = "2026-06-17";
 
 /** When this data was baked (ISO). */
-export const generatedAt = "2026-12-17T19:43:18.877Z";
+export const generatedAt = "2026-12-17T20:37:28.797Z";

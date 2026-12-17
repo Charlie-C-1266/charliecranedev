@@ -39,7 +39,7 @@ test.describe("recent activity", () => {
   });
 });
 
-const REPOS = ["PiLedger", "Testing_Template", "testingcharlie", "github-stats"];
+const REPOS = ["PiLedger", "Testing_Template", "charliecranedev", "github-stats"];
 const STATUS =
   /^(No contributions|[\d,]+ contributions?) · (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
