@@ -15,8 +15,6 @@ export const siteConfig: SiteConfig = {
     // Display handle shown in the GitHub panel (branding, not the API login).
     githubHandle: "@Charlie-C-1266",
     githubUrl: "https://github.com/Charlie-C-1266",
-    shellUser: "charlie",
-    shellHost: "testing",
   },
   seo: {
     title: "Charlie Crane",
@@ -41,7 +39,8 @@ export const siteConfig: SiteConfig = {
   // layer; see UiLabels in types.ts.)
   ui: {
     contactCta: "Get in touch",
-    themeToggle: { toDark: "☾ dark", toLight: "☀ light" },
+    themeToggle: { toDark: "Switch to dark mode", toLight: "Switch to light mode" },
+    menu: "Menu",
     sectionLabels: {
       about: "~/about",
       tools: "~/tools",
@@ -49,7 +48,6 @@ export const siteConfig: SiteConfig = {
       writing: "~/writing",
     },
     github: { title: "github", profileLink: "view profile →" },
-    terminal: { command: "git log --oneline", branch: "main ✓" },
     writingEmpty: "coming soon",
   },
   // Keep these in the order their sections appear on the page (an e2e test
@@ -60,9 +58,19 @@ export const siteConfig: SiteConfig = {
     { label: "Writing", href: "#writing" },
   ],
   socials: [
-    { label: "GitHub", href: "https://github.com/Charlie-C-1266" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/charlie2706/" },
-    { label: "Portfolio & CV", href: "https://charlie-c-1266.github.io/my-portfolio/" },
+    { label: "GitHub", shortLabel: "GitHub", href: "https://github.com/Charlie-C-1266", icon: "github" },
+    {
+      label: "LinkedIn",
+      shortLabel: "LinkedIn",
+      href: "https://www.linkedin.com/in/charlie2706/",
+      icon: "linkedin",
+    },
+    {
+      label: "Portfolio & CV",
+      shortLabel: "Portfolio",
+      href: "https://charlie-c-1266.github.io/my-portfolio/",
+      icon: "portfolio",
+    },
   ],
   hero: {
     eyebrow: "Senior Test Engineer · Test Automation & DevOps · Bristol, UK",
@@ -74,7 +82,6 @@ export const siteConfig: SiteConfig = {
   // About band. One short paragraph plus a few labelled highlights; career
   // history and the CV live on the portfolio (linked from socials).
   about: {
-    heading: "About",
     lead:
       "I'm Charlie — a Bristol-based senior test engineer. This is where I share the tools " +
       "I'm using, the projects I'm working on and the occasional write-up.",
@@ -101,5 +108,6 @@ export const siteConfig: SiteConfig = {
   footer: {
     title: "Let's automate the boring bits.",
     email: "hello@charliecrane.dev",
+    credit: "Charlie Crane · Bristol",
   },
 };

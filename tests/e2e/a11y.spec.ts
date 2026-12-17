@@ -16,7 +16,7 @@ test.describe("accessibility basics", () => {
     // is a visual change tracked separately. Everything else (ARIA, roles,
     // labels, landmarks, names) is enforced here.
     for (const theme of ["light", "dark"] as const) {
-      await page.evaluate((value) => localStorage.setItem("tc-theme", value), theme);
+      await page.evaluate((value) => localStorage.setItem("theme", value), theme);
       await page.reload();
       const { violations } = await new AxeBuilder({ page })
         .withTags(WCAG_TAGS)
@@ -43,22 +43,34 @@ test.describe("accessibility basics", () => {
 
   test("has a single h1 and labelled landmarks", async ({ page }) => {
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("nav[aria-label='Primary']")).toBeVisible();
+    // On narrow screens the nav sits in the collapsed menu, so check it exists.
+    await expect(page.locator("nav[aria-label='Primary']")).toHaveCount(1);
+    await expect(page.locator("header")).toHaveCount(1);
+    await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("footer#contact")).toBeVisible();
   });
 
   test("exposes a keyboard skip link", async ({ page }) => {
     const skip = page.locator(".skip-link");
-    await expect(skip).toHaveAttribute("href", "#intro");
+    await expect(skip).toHaveAttribute("href", "#main");
+    await expect(page.locator("main#main")).toHaveCount(1);
     await skip.focus();
     await expect(skip).toBeFocused();
   });
 
-  test("the theme toggle is a labelled, stateful button", async ({ page }) => {
+  test("the theme toggle is a labelled icon button with a decorative icon", async ({ page }) => {
     const toggle = page.getByTestId("theme-toggle");
-    await expect(toggle).toHaveRole("button");
-    await expect(toggle).toHaveAttribute("aria-label", /Switch to (dark|light) theme/);
-    await expect(toggle).toHaveAttribute("aria-pressed", /true|false/);
+    await expect(toggle).toHaveAttribute("type", "button");
+    await expect(toggle).toHaveAttribute("aria-label", /^Switch to (dark|light) mode$/);
+    await expect(toggle.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("icon-only header links carry an aria-label and a title", async ({ page }) => {
+    for (const name of ["GitHub", "LinkedIn", "Portfolio & CV"]) {
+      const link = page.locator(`.social-icon[aria-label="${name}"]`);
+      await expect(link).toHaveAttribute("title", name);
+      await expect(link.locator("svg")).toHaveAttribute("aria-hidden", "true");
+    }
   });
 
   test("every rendered image carries alt text", async ({ page }) => {
@@ -70,10 +82,9 @@ test.describe("accessibility basics", () => {
   });
 
   test("sections are individually labelled for screen readers", async ({ page }) => {
-    await expect(page.locator("#intro")).toHaveAttribute("aria-label", "Introduction");
-    await expect(page.locator("#about")).toHaveAttribute("aria-label", "About");
-    await expect(page.locator("#tools")).toHaveAttribute("aria-label", "Tools");
-    await expect(page.locator("#activity")).toHaveAttribute("aria-label", "Recent activity");
-    await expect(page.locator("#writing")).toHaveAttribute("aria-label", "Writing");
+    await expect(page.getByRole("region", { name: "I write tests that run themselves." })).toHaveAttribute("id", "top");
+    for (const id of ["about", "tools", "activity", "writing"]) {
+      await expect(page.getByRole("region", { name: `~/${id}` })).toHaveAttribute("id", id);
+    }
   });
 });

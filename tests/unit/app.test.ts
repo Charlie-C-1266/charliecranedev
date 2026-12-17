@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { mountApp, renderPage } from "../../src/app.js";
-import { ThemeController } from "../../src/theme.js";
+import { bindHeader, MAIN_ID, mountApp, mountHeader, renderPage } from "../../src/app.js";
 import { siteConfig } from "../../src/config.js";
+import { renderHeader } from "../../src/sections/header.js";
 import { seedActivity } from "../../src/seed.js";
+import { ThemeController } from "../../src/theme.js";
 import type { ActivityData } from "../../src/types.js";
 import { fakeMedia, MemoryStorage } from "./helpers.js";
 
@@ -17,53 +18,86 @@ function makeTheme(): ThemeController {
     root: document.documentElement,
     storage: new MemoryStorage(),
     media: fakeMedia(false),
+    themeColor: null,
   });
 }
 
 describe("renderPage", () => {
-  it("builds the header, five sections and the footer in order", () => {
-    const sections = renderPage(siteConfig, seedActivity);
-    expect(sections.map((section) => section.id)).toEqual([
-      "",
-      "intro",
+  it("builds the header, a main holding the hero and four sections, and the footer", () => {
+    const [header, main, footer, ...rest] = renderPage(siteConfig, seedActivity);
+    expect(rest).toHaveLength(0);
+    expect(header?.tagName).toBe("HEADER");
+    expect(main?.tagName).toBe("MAIN");
+    expect(main?.id).toBe(MAIN_ID);
+    expect(main?.getAttribute("tabindex")).toBe("-1");
+    expect([...(main?.children ?? [])].map((section) => section.id)).toEqual([
+      "top",
       "about",
       "tools",
       "activity",
       "writing",
-      "contact",
     ]);
-    expect(sections[0]?.tagName).toBe("HEADER");
-    expect(sections.at(-1)?.tagName).toBe("FOOTER");
+    expect(footer?.tagName).toBe("FOOTER");
+  });
+
+  it("gives every content section the shared shell", () => {
+    const [, main] = renderPage(siteConfig, seedActivity);
+    expect(main?.querySelectorAll("section.section")).toHaveLength(4);
   });
 });
 
 describe("mountApp", () => {
-  it("renders the page from the given activity data, applies the theme and binds the toggle", () => {
+  it("renders the page from the given activity data, applies the theme and binds the header", () => {
     const root = document.createElement("div");
     const theme = makeTheme();
     mountApp({ root, config: siteConfig, activity, theme });
 
     expect(root.classList.contains("app")).toBe(true);
-    expect(root.querySelector("header.nav")).not.toBeNull();
+    expect(root.querySelector("header.site-header")).not.toBeNull();
     expect(root.querySelector(".commit__hash")?.textContent).toBe("abc123");
     expect(root.querySelector('[data-testid="github-caption"]')?.textContent).toContain("42");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
-    const toggle = root.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]');
-    toggle?.click();
+    root.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]')?.click();
     expect(theme.theme).toBe("dark");
+
+    const menu = root.querySelector<HTMLButtonElement>('[data-testid="menu-button"]');
+    menu?.click();
+    expect(menu?.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("still mounts when the rendered page has no theme toggle", () => {
+  it("still mounts when the rendered page has no header", () => {
     const root = document.createElement("div");
-    const theme = makeTheme();
-    // Simulate a page without the toggle by stripping it after render.
     const original = root.replaceChildren.bind(root);
     root.replaceChildren = (...nodes) => {
       original(...nodes);
-      root.querySelector('[data-testid="theme-toggle"]')?.remove();
+      root.querySelector("header")?.remove();
     };
-    expect(() => mountApp({ root, config: siteConfig, activity, theme })).not.toThrow();
-    expect(root.querySelector('[data-testid="theme-toggle"]')).toBeNull();
+    expect(() => mountApp({ root, config: siteConfig, activity, theme: makeTheme() })).not.toThrow();
+  });
+});
+
+describe("bindHeader", () => {
+  it("tolerates a header without a toggle or menu", () => {
+    const header = renderHeader(siteConfig);
+    header.querySelector('[data-testid="theme-toggle"]')?.remove();
+    header.querySelector('[data-testid="menu-button"]')?.remove();
+    expect(() => bindHeader(header, makeTheme())).not.toThrow();
+  });
+});
+
+describe("mountHeader", () => {
+  it("replaces the placeholder with the shared header, linking back to the homepage", () => {
+    const page = document.createElement("div");
+    const mount = document.createElement("div");
+    page.append(mount);
+    const theme = makeTheme();
+    mountHeader(mount, siteConfig, theme);
+
+    const header = page.querySelector("header.site-header");
+    expect(header).not.toBeNull();
+    expect(header?.querySelector(".wordmark")?.getAttribute("href")).toBe("/#top");
+    header?.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]')?.click();
+    expect(theme.theme).toBe("dark");
   });
 });

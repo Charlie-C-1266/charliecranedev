@@ -45,9 +45,19 @@ describe("siteConfig", () => {
 
   it("lists GitHub, LinkedIn and the portfolio as socials", () => {
     expect(siteConfig.socials).toEqual([
-      { label: "GitHub", href: "https://github.com/Charlie-C-1266" },
-      { label: "LinkedIn", href: "https://www.linkedin.com/in/charlie2706/" },
-      { label: "Portfolio & CV", href: "https://charlie-c-1266.github.io/my-portfolio/" },
+      { label: "GitHub", shortLabel: "GitHub", href: "https://github.com/Charlie-C-1266", icon: "github" },
+      {
+        label: "LinkedIn",
+        shortLabel: "LinkedIn",
+        href: "https://www.linkedin.com/in/charlie2706/",
+        icon: "linkedin",
+      },
+      {
+        label: "Portfolio & CV",
+        shortLabel: "Portfolio",
+        href: "https://charlie-c-1266.github.io/my-portfolio/",
+        icon: "portfolio",
+      },
     ]);
   });
 
@@ -63,8 +73,8 @@ describe("siteConfig", () => {
   it("centralises the fixed UI strings (section labels, panel titles, labels)", () => {
     const { ui } = siteConfig;
     expect(ui.contactCta).toBeTruthy();
-    expect(ui.themeToggle.toDark).toBeTruthy();
-    expect(ui.themeToggle.toLight).toBeTruthy();
+    expect(ui.themeToggle).toEqual({ toDark: "Switch to dark mode", toLight: "Switch to light mode" });
+    expect(ui.menu).toBe("Menu");
     // Section labels are quiet `~/section` paths, never `$ ~/…` shell prompts.
     expect(ui.sectionLabels).toEqual({
       about: "~/about",
@@ -73,8 +83,15 @@ describe("siteConfig", () => {
       writing: "~/writing",
     });
     expect(ui.github.title).toBeTruthy();
-    expect(ui.terminal.command).toBeTruthy();
     expect(ui.writingEmpty).toBeTruthy();
+  });
+
+  it("holds the footer copy", () => {
+    expect(siteConfig.footer).toEqual({
+      title: "Let's automate the boring bits.",
+      email: "hello@charliecrane.dev",
+      credit: "Charlie Crane · Bristol",
+    });
   });
 
   it("mentions none of the retired projects in hand-authored config", () => {

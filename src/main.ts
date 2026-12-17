@@ -8,12 +8,13 @@ import { siteConfig } from "./config.js";
 import { createErrorReporter, installGlobalHandlers, type ReportingWindow } from "./reporting.js";
 import { seedActivity } from "./seed.js";
 import { ThemeController } from "./theme.js";
+import { createThemeReveal } from "./theme-reveal.js";
 
 const reportError = createErrorReporter(window as unknown as ReportingWindow);
 installGlobalHandlers(window as unknown as ReportingWindow, reportError);
 
 const root = document.getElementById("app");
 if (root) {
-  const theme = new ThemeController({ labels: siteConfig.ui.themeToggle });
+  const theme = new ThemeController({ labels: siteConfig.ui.themeToggle, reveal: createThemeReveal(window) });
   mountApp({ root, config: siteConfig, activity: seedActivity, theme });
 }

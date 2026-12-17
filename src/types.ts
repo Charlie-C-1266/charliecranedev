@@ -14,10 +14,17 @@ export interface NavItem {
   href: string;
 }
 
+/** Which icon a social link shows in the header. */
+export type SocialIcon = "github" | "linkedin" | "portfolio";
+
 /** A social link (GitHub, LinkedIn, Portfolio & CV). */
 export interface SocialLink {
+  /** Full name, the header icon's aria-label and title, e.g. "Portfolio & CV". */
   label: string;
+  /** Visible text in the footer, e.g. "Portfolio". */
+  shortLabel: string;
   href: string;
+  icon: SocialIcon;
 }
 
 /** Site identity and outbound links / settings the owner edits by hand. */
@@ -34,10 +41,6 @@ export interface Identity {
   githubHandle: string;
   /** Public GitHub profile URL. */
   githubUrl: string;
-  /** Shell username shown in terminal prompts (e.g. "charlie"). */
-  shellUser: string;
-  /** Shell hostname shown in terminal prompts (e.g. "testing"). */
-  shellHost: string;
 }
 
 /** Hero editorial content. */
@@ -71,8 +74,6 @@ export interface AboutHighlight {
  * (focus, toolbox, current projects).
  */
 export interface AboutContent {
-  /** Section headline, e.g. "About". */
-  heading: string;
   /** The bio paragraph. */
   lead: string;
   /** Labelled highlights shown alongside the paragraph. */
@@ -95,13 +96,15 @@ export interface FooterContent {
   /** Footer headline. */
   title: string;
   email: string;
+  /** Bottom-row credit after "© {year} ", e.g. "Charlie Crane · Bristol". */
+  credit: string;
 }
 
-/** The two states of the theme-toggle button label (glyph + word). */
+/** The theme toggle's aria-label in each state; each names the action a click performs. */
 export interface ThemeToggleLabels {
-  /** Shown in light mode; clicking switches to dark, e.g. "☾ dark". */
+  /** Used in light mode, e.g. "Switch to dark mode". */
   toDark: string;
-  /** Shown in dark mode; clicking switches to light, e.g. "☀ light". */
+  /** Used in dark mode, e.g. "Switch to light mode". */
   toLight: string;
 }
 
@@ -120,6 +123,8 @@ export interface UiLabels {
   contactCta: string;
   /** Theme-toggle labels; each names the action a click performs. */
   themeToggle: ThemeToggleLabels;
+  /** The mobile menu button's aria-label, e.g. "Menu". */
+  menu: string;
   /** The quiet mono `~/section` label that heads each section. */
   sectionLabels: {
     /** About section, e.g. "~/about". */
@@ -137,13 +142,6 @@ export interface UiLabels {
     title: string;
     /** Profile link label, e.g. "view profile →". */
     profileLink: string;
-  };
-  /** git-log list (activity section). */
-  terminal: {
-    /** Command echoed in the title bar, e.g. "git log --oneline". */
-    command: string;
-    /** Branch chip, e.g. "main ✓". */
-    branch: string;
   };
   /** Placeholder shown in the writing section when there are no posts yet. */
   writingEmpty: string;
@@ -206,7 +204,7 @@ export interface SiteConfig {
 }
 
 /**
- * A commit row in the git-log terminal. The timestamp is carried as a raw ISO
+ * A commit row in the activity commit list. The timestamp is carried as a raw ISO
  * string, NOT a pre-formatted "2h ago": the age is computed at render time so a
  * statically built page never claims a two-week-old commit was "just now".
  */
