@@ -1,108 +1,74 @@
 /*
- * Design tokens for charliecrane.dev.
+ * Design tokens for charliecrane.dev (brief §3).
  *
- * Every colour, from the design handoff, lives here as a CSS custom property.
- * Light is the default (:root); dark overrides the same names under
- * [data-theme="dark"]. Because every component reads these variables, flipping
- * the theme attribute re-themes the whole page instantly.
+ * Every colour on the site is one of these custom properties. Light (ivory) is
+ * the default on :root; dark overrides the same names under [data-theme="dark"],
+ * so flipping the attribute re-themes the whole page at once.
  */
 
 :root {
   color-scheme: light;
 
-  /* Surfaces & text */
-  --page: #f3f2ec;
-  --surface: #faf9f4;
-  --s2: #f3f2ec;
-  --ink: #181a1b;
-  --muted: #4a4d4a;
-  --muted2: #8a8d86;
-  --faint: #9a9d96;
+  /* Colour */
+  --bg: #f7f3e8;
+  --ink: #141414;
+  --body: #2b2b28;
+  --body2: #3d3d3a;
+  --muted: #5c5c58;
+  --rule: #e2dccc;
+  --chip-border: #d3ccba;
+  --hover: #f0ebdd;
+  --hover-row: #ece6d6;
+  --pill: #e9e3d2;
+  --cell: #e5dfce;
+  --accent: #15803d;
+  /* The CSS segment of the language bar; the same grey in both themes. */
+  --lang-css: #a3a39e;
 
-  /* Hairlines */
-  --hair: rgba(20, 22, 20, 0.1);
-  --hair2: rgba(20, 22, 20, 0.09);
+  /* Type */
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
+  --text-base: 16px;
+  --leading: 1.55;
+  --text-h1: clamp(48px, 7vw, 96px);
+  --text-h2: clamp(36px, 5vw, 64px);
+  --text-lead: 18px;
+  --text-body: 16px;
+  --text-small: 15px;
+  --text-label: 13px;
+  --text-meta: 12px;
 
-  /* Accent band (footer) */
-  --band: #181a1b;
-  --bandink: #f3f2ec;
-
-  /* Chrome / terminal header bars */
-  --chrome: #e9e8e1;
-
-  /* Screenshot placeholder stripes */
-  --stripea: #ecebe4;
-  --stripeb: #e4e3db;
-
-  /* Signal greens */
-  --accent: #46a06e;
-  --astrong: #2f7550;
-
-  /* Contact / CTA chip */
-  --chipink: #1f5439;
-  --chipbg: rgba(31, 84, 57, 0.07);
-  --chipbd: rgba(31, 84, 57, 0.3);
-  --chiphbg: #1f5439;
-  --chiphink: #f3f2ec;
-
-  /* GitHub contribution grid */
-  --cellempty: rgba(20, 22, 20, 0.08);
-  --heat1: rgba(92, 191, 136, 0.22);
-  --heat2: rgba(92, 191, 136, 0.4);
-  --heat3: rgba(92, 191, 136, 0.62);
-  --heat4: rgba(92, 191, 136, 0.85);
-
-  /* Fixed colours — always used on the dark accent bands, theme-independent */
-  --dot-red: #ff5f57;
-  --dot-amber: #febc2e;
-  --dot-green: #28c840;
-  --band-green: #5cbf88;
-  --band-green-hover: #7dd6a3;
-  --band-muted: #a8ada9;
-  --band-msg: #c9cdc8;
-  --band-time: #7f847e;
-
-  /* Typography */
-  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
-
-  /* Layout */
-  --max-width: 1180px;
+  /* Layout and spacing */
+  --max-width: 1120px;
+  --gutter: 32px;
+  --header-pad: 28px 32px;
+  --hero-pad-top: 112px;
+  --hero-pad-bottom: 120px;
+  --section-pad: 72px;
+  --label-col: 200px;
+  --col-gap: 48px;
+  --content-col: 520px;
+  --radius-pill: 999px;
+  --target: 44px;
 
   /* Motion */
-  --ease-entrance: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-line: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --page: #15171a;
-  --surface: #1c1f22;
-  --s2: #202428;
-  --ink: #e8eae7;
-  --muted: #b4b8b2;
-  --muted2: #868b85;
-  --faint: #6f746e;
-
-  --hair: rgba(255, 255, 255, 0.09);
-  --hair2: rgba(255, 255, 255, 0.06);
-
-  --band: #11201a;
-  --bandink: #e6efe8;
-
-  --chrome: #1d2622;
-
-  --stripea: #232b26;
-  --stripeb: #1b221d;
-
-  --accent: #5cbf88;
-  --astrong: #8ce0ac;
-
-  --chipink: #93e2b1;
-  --chipbg: rgba(47, 117, 80, 0.22);
-  --chipbd: rgba(92, 191, 136, 0.34);
-  --chiphbg: #2f7550;
-  --chiphink: #eafff1;
-
-  --cellempty: rgba(255, 255, 255, 0.07);
+  --bg: #111110;
+  --ink: #ededea;
+  --body: #d4d4cf;
+  --body2: #c8c8c2;
+  --muted: #9a9a94;
+  --rule: #262624;
+  --chip-border: #3a3a37;
+  --hover: #161615;
+  --hover-row: #1c1c1a;
+  --pill: #222220;
+  --cell: #232321;
+  --accent: #4ade80;
 }

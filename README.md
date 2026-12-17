@@ -16,7 +16,12 @@ typed data model in the browser.
 ```
 index.html              Page shell: fonts, anti-FOUC theme boot, #app mount
 styles/tokens.css       Design tokens (light + dark) as CSS custom properties
-styles/style.css        Component styles (consume tokens only)
+styles/base.css         Reset, typography, focus, view-transition rules
+styles/header.css       Header, nav, icon buttons, mobile menu
+styles/sections.css     Hero, the shared section shell + hover, about
+styles/content.css      Interim activity/writing content styles
+styles/footer.css       Footer
+styles/blog.css         Blog post + index pages
 styles/fonts.css        @font-face for the self-hosted (same-origin) web fonts
 src/
   types.ts              All domain interfaces (the compile-time contract)
@@ -26,16 +31,20 @@ src/
   dom.ts                Typed element helpers (el, linkTo, externalLink…)
   time.ts               relativeTime() for git-log timestamps
   theme.ts              ThemeController (localStorage + prefers-color-scheme)
+  theme-reveal.ts       Circular View Transitions theme reveal (instant fallback)
+  icons.ts              Inline SVG icons (Simple Icons marks + line icons)
+  menu.ts               Mobile menu disclosure
   reporting.ts          Dependency-free client error/RUM reporting seam
-  sections/             One render module per section (nav, hero, about, tools,
-                        git-log, github-panel, activity, writing, footer, chrome)
-  app.ts                renderPage + mountApp (composition + theme wiring)
+  sections/             One render module per section (header, hero, shell, about,
+                        tools, git-log, github-panel, activity, writing, footer)
+  app.ts                renderPage + mountApp/mountHeader (composition + wiring)
   main.ts               Entry point: builds real deps, calls mountApp
+  blog-main.ts          Blog entry point: mounts the shared header
 content/
   blog/                 Authored posts in Markdown (+ _template.md) ← write here
 static/                 Brand assets copied verbatim → public/ root
   favicon.svg, *.png, favicon.ico, og.png   icons + 1200×630 social card
-  fonts/*.woff2         Self-hosted Space Grotesk + JetBrains Mono (variable)
+  fonts/*.woff2         Self-hosted Geist + Geist Mono (variable, OFL.txt)
 scripts/
   blog.mjs              Build-time blog engine (Markdown → HTML, manifest)
   build-blog-manifest.mjs  Writes src/posts.generated.ts (runs before tsc)
