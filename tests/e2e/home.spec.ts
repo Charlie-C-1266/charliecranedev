@@ -5,11 +5,43 @@ test.describe("homepage", () => {
     await page.goto("/");
   });
 
-  test("renders the hero eyebrow and headline", async ({ page }) => {
-    const h1 = page.locator("h1.hero__title");
+  test("renders the hero eyebrow and headline word for word", async ({ page }) => {
+    const h1 = page.locator("#top h1.hero__title");
     await expect(h1).toBeVisible();
     await expect(h1).toHaveText("I write tests that run themselves.");
-    await expect(page.locator(".hero__kicker")).toContainText("Senior Test Engineer");
+    await expect(h1.locator(".hero__title-stop")).toHaveText(".");
+    await expect(page.locator(".hero__eyebrow--long")).toHaveText(
+      "Senior Test Engineer · Test Automation & DevOps · Bristol, UK",
+    );
+    await expect(page.locator(".hero__eyebrow--short")).toHaveText("Senior Test Engineer · Bristol, UK");
+    // Nothing else in the hero: no sub-paragraph and no link row.
+    await expect(page.locator("#top a")).toHaveCount(0);
+  });
+
+  test("renders the about paragraph and highlights word for word", async ({ page }) => {
+    const about = page.getByTestId("section-about");
+    await expect(about.locator(".about__lead")).toHaveText(
+      "I'm Charlie — a Bristol-based senior test engineer. This is where I share the tools I'm using, " +
+        "the projects I'm working on and the occasional write-up.",
+    );
+    await expect(about.locator("dt")).toHaveText(["Focus", "Toolbox", "Current Projects"]);
+    await expect(about.locator("dd")).toHaveText([
+      "Test automation, CI/CD and DevOps — shift-left quality from commit to production.",
+      "Playwright, pytest, GitHub Actions, TypeScript, Python, observability.",
+      "PiLedger & Home Automation Tools",
+    ]);
+  });
+
+  test("renders the footer headline, email and current year word for word", async ({ page }) => {
+    const footer = page.locator("footer#contact");
+    await expect(footer.locator("h2")).toHaveText("Let's automate the boring bits.");
+    const email = footer.locator(".site-footer__email");
+    await expect(email).toHaveText("hello@charliecrane.dev");
+    await expect(email).toHaveAttribute("href", "mailto:hello@charliecrane.dev");
+    await expect(footer.locator(".site-footer__credit")).toHaveText(
+      `© ${new Date().getFullYear()} Charlie Crane · Bristol`,
+    );
+    await expect(footer.locator(".site-footer__link")).toHaveText(["GitHub", "LinkedIn", "Portfolio"]);
   });
 
   test("renders every section top to bottom", async ({ page }) => {
@@ -101,10 +133,6 @@ test.describe("homepage", () => {
     await expect(page.locator("header.site-header")).not.toContainText("build");
   });
 
-  test("footer exposes a mailto contact", async ({ page }) => {
-    await expect(page.locator(".site-footer__email")).toHaveAttribute("href", "mailto:hello@charliecrane.dev");
-  });
-
   test("writing section lists published posts", async ({ page }) => {
     // Posts are generated from content/blog/*.md; at least the sample post ships.
     await expect(page.locator("#writing a.post").first()).toBeVisible();
@@ -130,13 +158,28 @@ test.describe("header and footer", () => {
     await expect(page.locator(".cta-pill")).toHaveAttribute("href", "mailto:hello@charliecrane.dev");
   });
 
-  test("the footer credits the current year", async ({ page }) => {
-    await expect(page.locator(".site-footer__credit")).toHaveText(
-      `© ${new Date().getFullYear()} Charlie Crane · Bristol`,
-    );
-  });
-
   test("the activity section has no terminal window frame", async ({ page }) => {
     await expect(page.locator("#activity")).not.toContainText("charlie@testing");
+  });
+});
+
+/** Brief §1: retired products that must not appear anywhere on the site. */
+const RETIRED = /caniaffordthat|primaite/i;
+
+test.describe("removed content", () => {
+  for (const path of ["/", "/blog"]) {
+    test(`${path} never mentions caniaffordthat or PrimAITE`, async ({ page, request }) => {
+      const served = await (await request.get(path)).text();
+      expect(served).not.toMatch(RETIRED);
+      await page.goto(path);
+      // The rendered page too: the homepage is built client-side.
+      expect(await page.content()).not.toMatch(RETIRED);
+      expect(await page.locator("body").textContent()).not.toMatch(RETIRED);
+    });
+  }
+
+  test("the unpublished post is not served", async ({ request }) => {
+    const response = await request.get("/blog/why-i-built-caniaffordthat");
+    expect(response.status()).toBe(404);
   });
 });
