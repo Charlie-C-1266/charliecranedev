@@ -151,8 +151,9 @@ export function formatDate(iso) {
 }
 
 /**
- * Shared <head>: self-hosted fonts, favicons/manifest, design tokens, site +
- * blog styles and the theme boot. When a `site` context is supplied (from the
+ * Shared <head>: self-hosted fonts, favicons/manifest, design tokens, the
+ * base, header and blog styles, the theme boot and the header module (which
+ * renders the homepage's header into the page's #site-header placeholder). When a `site` context is supplied (from the
  * build), the page also carries a canonical link and Open Graph / Twitter tags
  * built from the same generator the homepage uses. Fonts are same-origin, so
  * blog pages stay within the strict CSP just like index.html.
@@ -178,8 +179,7 @@ function head(page, site) {
     <title>${escapeHtml(page.title)} — Charlie Crane</title>
     <meta name="description" content="${escapeHtml(page.description)}" />${social}
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f2ec" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181a1b" />
+    <meta name="theme-color" content="#F7F3E8" />
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -187,14 +187,26 @@ function head(page, site) {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles/fonts.css" />
     <link rel="stylesheet" href="/styles/tokens.css" />
-    <link rel="stylesheet" href="/styles/style.css" />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/header.css" />
     <link rel="stylesheet" href="/styles/blog.css" />
 
-    <script>${THEME_BOOT_SCRIPT}</script>`;
+    <script>${THEME_BOOT_SCRIPT}</script>
+    <script type="module" src="/dist/blog-main.js"></script>`;
+}
+
+/**
+ * The skip link and the placeholder the shared site header renders into
+ * (src/blog-main.ts). The placeholder reserves the header's height, so the
+ * page doesn't shift when it mounts.
+ */
+function pageTop() {
+  return `    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="site-header-mount" id="site-header"></div>`;
 }
 
 /** Render a single post to a complete, CSP-clean static HTML document. */
@@ -213,10 +225,8 @@ export function renderPostPage(post, site) {
 ${head(page, site)}
   </head>
   <body class="post-page">
-    <header class="post-topbar">
-      <a class="post-topbar__home" href="/">← charliecrane.dev</a>
-    </header>
-    <main class="post" id="content">
+${pageTop()}
+    <main class="post" id="content" tabindex="-1">
       <article class="post__article">
         <p class="post__eyebrow">~/writing</p>
         <h1 class="post__title">${escapeHtml(post.title)}</h1>
@@ -259,10 +269,8 @@ export function renderBlogIndex(posts, site) {
 ${head(page, site)}
   </head>
   <body class="post-page">
-    <header class="post-topbar">
-      <a class="post-topbar__home" href="/">← charliecrane.dev</a>
-    </header>
-    <main class="post" id="content">
+${pageTop()}
+    <main class="post" id="content" tabindex="-1">
       <p class="post__eyebrow">~/writing</p>
       <h1 class="post__title">Writing</h1>
       <div class="post-list">

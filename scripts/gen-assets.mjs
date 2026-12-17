@@ -8,7 +8,7 @@
 // lightweight and dependency-free.
 //
 // Produces, all from the single source static/favicon.svg + the self-hosted
-// fonts:
+// Geist fonts:
 //   apple-touch-icon.png (180)  icon-192.png  icon-512.png  favicon-32.png
 //   favicon.ico (32, PNG-in-ICO)   og.png (1200×630 social card)
 
@@ -41,50 +41,27 @@ async function fontUri(file) {
   return `data:font/woff2;base64,${bytes.toString("base64")}`;
 }
 
-/** The 1200×630 Open Graph / Twitter share card. Mirrors siteConfig.hero copy. */
+/** The 1200×630 Open Graph / Twitter share card, in the site's light (ivory) style. */
 async function ogCardHtml() {
-  const sg = await fontUri("space-grotesk.woff2");
-  const jm = await fontUri("jetbrains-mono.woff2");
+  const sans = await fontUri("geist.woff2");
+  const mono = await fontUri("geist-mono.woff2");
   return `<!doctype html><meta charset="utf-8"><style>
-    @font-face{font-family:"Space Grotesk";font-weight:400 700;src:url(${sg}) format("woff2")}
-    @font-face{font-family:"JetBrains Mono";font-weight:400 500;src:url(${jm}) format("woff2")}
+    @font-face{font-family:"Geist";font-weight:100 900;src:url(${sans}) format("woff2")}
+    @font-face{font-family:"Geist Mono";font-weight:100 900;src:url(${mono}) format("woff2")}
     *{margin:0;padding:0;box-sizing:border-box}
     html,body{width:1200px;height:630px}
-    body{background:
-        radial-gradient(120% 140% at 88% -10%, rgba(92,191,136,.16), transparent 55%),
-        #181a1b;
-      color:#f3f2ec;font-family:"JetBrains Mono",monospace;
-      padding:70px 76px;display:flex;flex-direction:column;justify-content:space-between}
-    .top{display:flex;align-items:center;gap:14px;color:#a8ada9;font-size:24px}
-    .dot{width:15px;height:15px;border-radius:50%}
-    .r{background:#ff5f57}.a{background:#febc2e}.g{background:#28c840}
-    .prompt{margin-left:10px}
-    .kicker{color:#5cbf88;font-size:27px;letter-spacing:.02em;margin-bottom:18px}
-    h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:104px;
-      line-height:.98;letter-spacing:-.02em}
-    h1 .accent{color:#5cbf88}
-    .bottom{display:flex;align-items:center;justify-content:space-between;font-size:26px}
-    .stages{display:flex;align-items:center;gap:20px;color:#c9cdc8}
-    .pill{color:#5cbf88;border:1.5px solid rgba(92,191,136,.4);
-      border-radius:999px;padding:9px 20px;font-size:23px}
-    .sep{color:#5cbf88}
-    .domain{font-family:"Space Grotesk",sans-serif;font-weight:500;color:#f3f2ec}
+    body{background:#F7F3E8;color:#141414;font-family:"Geist",sans-serif;
+      padding:88px 96px;display:flex;flex-direction:column;justify-content:space-between}
+    .eyebrow{font-family:"Geist Mono",monospace;font-size:26px;color:#5C5C58}
+    h1{font-weight:600;font-size:150px;line-height:1;letter-spacing:-.035em}
+    h1 .stop{color:#15803D}
+    .domain{font-family:"Geist Mono",monospace;font-weight:500;font-size:34px;color:#141414;
+      padding-top:28px;border-top:2px solid #E2DCCC}
+    .domain .tld{color:#5C5C58}
   </style>
-  <div class="top">
-    <span class="dot r"></span><span class="dot a"></span><span class="dot g"></span>
-    <span class="prompt">charlie@testing:~$ ./whoami</span>
-  </div>
-  <div>
-    <div class="kicker">// senior test engineer · automation &amp; devops</div>
-    <h1>I break things<br>so users don't<span class="accent">.</span></h1>
-  </div>
-  <div class="bottom">
-    <div class="stages">
-      <span class="pill">build: passing</span>
-      <span>build <span class="sep">·</span> lint <span class="sep">·</span> test <span class="sep">·</span> deploy</span>
-    </div>
-    <span class="domain">charliecrane.dev</span>
-  </div>`;
+  <p class="eyebrow">Senior Test Engineer · Test Automation &amp; DevOps · Bristol, UK</p>
+  <h1>Charlie Crane<span class="stop">.</span></h1>
+  <p class="domain">charliecrane<span class="tld">.dev</span></p>`;
 }
 
 async function main() {
@@ -103,7 +80,7 @@ async function main() {
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(
       `<!doctype html><meta charset="utf-8"><style>
-        html,body{margin:0;width:${size}px;height:${size}px;background:#181a1b}
+        html,body{margin:0;width:${size}px;height:${size}px;background:#F7F3E8}
         svg{width:${size}px;height:${size}px;display:block}</style>${svg}`,
     );
     const png = await page.screenshot({ clip: { x: 0, y: 0, width: size, height: size } });

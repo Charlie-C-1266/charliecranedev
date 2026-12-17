@@ -100,7 +100,8 @@ describe("renderPostPage", () => {
   });
 
   it("carries exactly one inline script and no CSP-blocked inline hooks", () => {
-    expect(html.match(/<script/g)).toHaveLength(1);
+    expect(html.match(/<script>/g)).toHaveLength(1);
+    expect(html.match(/<script/g)).toHaveLength(2); // + the same-origin header module
     expect(html).toContain(`<script>${THEME_BOOT_SCRIPT}</script>`);
     expect(html).not.toMatch(/\sstyle=/);
     expect(html).not.toMatch(/\son[a-z]+=/i);
@@ -129,8 +130,19 @@ describe("blog SEO + self-hosted fonts (build-supplied site context)", () => {
     expect(html).toContain('<link rel="canonical" href="https://charliecrane.dev/blog/flaky-tests" />');
     expect(html).toContain('<meta property="og:type" content="article" />');
     expect(html).toContain('<meta property="og:image" content="https://charliecrane.dev/og.png" />');
-    // Still exactly one inline script — blog pages carry no JSON-LD.
-    expect(html.match(/<script/g)).toHaveLength(1);
+    // Still exactly one inline script (blog pages carry no JSON-LD); the
+    // only other script is the same-origin header module.
+    expect(html.match(/<script>/g)).toHaveLength(1);
+    expect(html.match(/<script /g)).toEqual(["<script "]);
+    expect(html).toContain('<script type="module" src="/dist/blog-main.js"></script>');
+  });
+
+  it("mounts the shared header and keeps a single theme-color", () => {
+    const html = renderPostPage(samplePost(), site);
+    expect(html).toContain('<div class="site-header-mount" id="site-header"></div>');
+    expect(html).toContain('<a class="skip-link" href="#content">');
+    expect(html.match(/<meta name="theme-color"/g)).toHaveLength(1);
+    expect(html).toContain('href="/styles/header.css"');
   });
 
   it("marks the blog index as a website with its own canonical", () => {
@@ -142,7 +154,7 @@ describe("blog SEO + self-hosted fonts (build-supplied site context)", () => {
   it("self-hosts fonts and links no third-party font origin", () => {
     const html = renderPostPage(samplePost(), site);
     expect(html).toContain('href="/styles/fonts.css"');
-    expect(html).toContain('rel="preload" href="/fonts/space-grotesk.woff2"');
+    expect(html).toContain('rel="preload" href="/fonts/geist.woff2"');
     expect(html).not.toContain("fonts.googleapis.com");
     expect(html).not.toContain("fonts.gstatic.com");
   });
