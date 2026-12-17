@@ -1,5 +1,5 @@
 {
-  "name": "testingcharlie",
+  "name": "charliecranedev",
   "version": "1.0.0",
   "description": "charliecrane.dev — personal site for Charlie Crane, Bristol-based senior test engineer: tools, GitHub activity and writing.",
   "type": "module",
@@ -28,7 +28,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Charlie-C-1266/testingcharlie.git"
+    "url": "git+https://github.com/Charlie-C-1266/charliecranedev.git"
   },
   "keywords": [
     "portfolio",
@@ -38,9 +38,9 @@
   "author": "Charlie Crane",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/Charlie-C-1266/testingcharlie/issues"
+    "url": "https://github.com/Charlie-C-1266/charliecranedev/issues"
   },
-  "homepage": "https://github.com/Charlie-C-1266/testingcharlie#readme",
+  "homepage": "https://github.com/Charlie-C-1266/charliecranedev#readme",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.11",

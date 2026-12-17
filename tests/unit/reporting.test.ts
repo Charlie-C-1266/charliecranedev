@@ -34,7 +34,7 @@ describe("createErrorReporter", () => {
 
     report("hydrate", error);
 
-    expect(consoleError).toHaveBeenCalledWith("[testingcharlie] hydrate:", error);
+    expect(consoleError).toHaveBeenCalledWith("[charliecranedev] hydrate:", error);
   });
 
   it("emits a Vercel Analytics custom event with the context and message", () => {
