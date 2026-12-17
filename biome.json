@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.generated.ts", "!**/*.html", "!content/blog/**"]
+    "includes": ["**", "!**/*.generated.ts", "!**/*.html", "!content/blog/**", "!tests/fixtures/blog/**"]
   },
   "formatter": {
     "enabled": true,
