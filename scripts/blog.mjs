@@ -133,6 +133,15 @@ export function computeReadingTime(body) {
   return `${Math.max(1, Math.ceil(words / 200))} min`;
 }
 
+/**
+ * Make each code block a tab stop. A `<pre>` scrolls sideways when a line is
+ * longer than the column (on phones, most are), and a scrollable region must
+ * be reachable by keyboard (axe: scrollable-region-focusable).
+ */
+export function focusableCodeBlocks(html) {
+  return html.replace(/<pre>/g, '<pre tabindex="0">');
+}
+
 /** Slug from a filename: drop `.md` and any leading `yyyy-mm-dd-` date prefix. */
 export function deriveSlug(filename) {
   return basename(filename)
@@ -345,7 +354,7 @@ export async function loadPosts(dir = CONTENT_DIR, { includeDrafts = process.env
         dateDisplay: formatDate(data.date ?? ""),
         readingTime: computeReadingTime(body),
         tags: data.tags ?? [],
-        bodyHtml: marked.parse(body, { async: false }),
+        bodyHtml: focusableCodeBlocks(marked.parse(body, { async: false })),
       };
     }),
   );

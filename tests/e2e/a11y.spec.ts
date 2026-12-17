@@ -1,29 +1,52 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 /** WCAG 2.0/2.1 A + AA — the levels a public site is reasonably held to. */
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** Run axe on the page as it stands and fail with the offending rules and nodes. */
+async function expectNoViolations(page: Page, where: string): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const summary = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  expect(summary, `axe violations on the ${where}`).toEqual([]);
+}
 
 test.describe("accessibility basics", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
 
-  test("has no axe-detectable WCAG A/AA violations, in both themes", async ({ page }) => {
-    // Scan both themes — a regression in either fails the gate with the exact
-    // node. `color-contrast` is deliberately excluded for now: the muted/faint
-    // design tokens don't yet meet the 4.5:1 AA ratio, and re-tuning the palette
-    // is a visual change tracked separately. Everything else (ARIA, roles,
-    // labels, landmarks, names) is enforced here.
-    for (const theme of ["light", "dark"] as const) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`the homepage has no axe-detectable WCAG A/AA violations in the ${theme} theme`, async ({ page }) => {
+      // Every rule runs, colour contrast included: the §3 tokens pass 4.5:1 in both themes.
       await page.evaluate((value) => localStorage.setItem("theme", value), theme);
       await page.reload();
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(WCAG_TAGS)
-        .disableRules(["color-contrast"])
-        .analyze();
-      expect(violations, `axe violations in ${theme} theme`).toEqual([]);
-    }
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.getByTestId("commit-list").locator("a.commit").first()).toBeVisible();
+      await expectNoViolations(page, `homepage, ${theme} theme`);
+    });
+
+    test(`a blog post has no axe-detectable violations in the ${theme} theme`, async ({ page }) => {
+      await page.evaluate((value) => localStorage.setItem("theme", value), theme);
+      await page.goto("/blog/hello-world");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expectNoViolations(page, `blog post, ${theme} theme`);
+    });
+  }
+
+  test("the blog index has no axe-detectable violations", async ({ page }) => {
+    await page.goto("/blog");
+    await expectNoViolations(page, "blog index");
+  });
+
+  test("the open mobile menu has no axe-detectable violations", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.reload();
+    const menu = page.getByTestId("menu-button");
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".site-nav")).toBeVisible();
+    await expectNoViolations(page, "mobile menu open");
   });
 
   test("content links are named by their visible text (WCAG 2.5.3)", async ({ page }) => {

@@ -9,6 +9,7 @@ import {
   computeReadingTime,
   deriveSlug,
   escapeHtml,
+  focusableCodeBlocks,
   formatDate,
   parseFrontmatter,
   renderBlogIndex,
@@ -83,6 +84,18 @@ describe("formatDate", () => {
 describe("escapeHtml", () => {
   it("escapes the five HTML-significant characters", () => {
     expect(escapeHtml(`<a href="x" &'`)).toBe("&lt;a href=&quot;x&quot; &amp;&#39;");
+  });
+});
+
+describe("focusableCodeBlocks", () => {
+  it("makes every code block a tab stop, so a sideways-scrolling block is keyboard-reachable", () => {
+    expect(focusableCodeBlocks("<pre><code>a</code></pre><p>x</p><pre><code>b</code></pre>")).toBe(
+      '<pre tabindex="0"><code>a</code></pre><p>x</p><pre tabindex="0"><code>b</code></pre>',
+    );
+  });
+
+  it("leaves other markup alone", () => {
+    expect(focusableCodeBlocks("<p>pre</p><code>x</code>")).toBe("<p>pre</p><code>x</code>");
   });
 });
 
