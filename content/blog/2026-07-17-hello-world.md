@@ -4,6 +4,7 @@ date: 2026-07-17
 blurb: "A quick tour of the write-in-Markdown, render-at-build-time flow that powers these posts."
 description: "How the charliecrane.dev blog turns a Markdown file into a fast, static, CSP-safe page — no framework, no client-side rendering."
 tags: [meta, tooling]
+draft: true
 ---
 
 Welcome to the first post on **charliecrane.dev**. This one is a placeholder, but

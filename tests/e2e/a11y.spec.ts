@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { FIXTURE_INDEX_URL, FIXTURE_POST_URL, serveBlogFixture } from "./blog-fixture";
 
 /** WCAG 2.0/2.1 A + AA — the levels a public site is reasonably held to. */
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -27,16 +28,22 @@ test.describe("accessibility basics", () => {
     });
 
     test(`a blog post has no axe-detectable violations in the ${theme} theme`, async ({ page }) => {
+      // No post is published, so this is the test-only fixture rendered by the real pipeline.
+      await serveBlogFixture(page);
       await page.evaluate((value) => localStorage.setItem("theme", value), theme);
-      await page.goto("/blog/hello-world");
+      await page.goto(FIXTURE_POST_URL);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expectNoViolations(page, `blog post, ${theme} theme`);
     });
   }
 
-  test("the blog index has no axe-detectable violations", async ({ page }) => {
+  test("the blog index has no axe-detectable violations, empty or listing a post", async ({ page }) => {
     await page.goto("/blog");
-    await expectNoViolations(page, "blog index");
+    await expectNoViolations(page, "blog index (empty)");
+    await serveBlogFixture(page);
+    await page.goto(FIXTURE_INDEX_URL);
+    await expect(page.locator(".post-list__item")).toHaveCount(1);
+    await expectNoViolations(page, "blog index (one post)");
   });
 
   test("the open mobile menu has no axe-detectable violations", async ({ page }) => {
@@ -54,14 +61,20 @@ test.describe("accessibility basics", () => {
     // experimental before 4.14): an aria-label that drops visible text, such as
     // a post's blurb, or text that runs together
     // without spaces fails here.
-    for (const selector of [".commit", ".post"]) {
+    // The homepage has commit rows but, with nothing published, no post rows,
+    // so the post rows are checked on the fixture blog index.
+    const expectNamedByText = async (selector: string): Promise<void> => {
       const links = page.locator(selector);
       await expect(links.first()).toBeVisible();
       for (const link of await links.all()) {
         const visible = (await link.innerText()).replace(/\s+/g, " ").trim();
         await expect(link).toHaveAccessibleName(visible);
       }
-    }
+    };
+    await expectNamedByText(".commit");
+    await serveBlogFixture(page);
+    await page.goto(FIXTURE_INDEX_URL);
+    await expectNamedByText(".post-list__item");
   });
 
   test("has a single h1 and labelled landmarks", async ({ page }) => {
