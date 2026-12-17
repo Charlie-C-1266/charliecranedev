@@ -4,7 +4,7 @@ date: 2026-11-14
 blurb: "The logic and thought behind creating CanIAffordThat.co.uk"
 description: "What prompted me to build the website and where I'm headed with it. The decisions made so far and what I hope to do with it"
 tags: [Blog, web-development, design]
-draft: false
+draft: true
 ---
 
 [CanIAffordThat.co.uk](https://caniaffordthat.co.uk) is my first attempt at

@@ -28,6 +28,10 @@ describe("siteConfig", () => {
     expect(siteConfig.socials.length).toBeGreaterThan(0);
   });
 
+  it("keeps the unpublished caniaffordthat post out of the listing", () => {
+    expect(siteConfig.posts.map((post) => post.url)).not.toContain("/blog/why-i-built-caniaffordthat");
+  });
+
   it("wires up blog posts from the generated manifest, each well-formed", () => {
     // Posts come from content/blog/*.md via scripts/build-blog-manifest.mjs.
     // With no posts the array is empty and the writing section shows

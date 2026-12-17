@@ -1,8 +1,8 @@
 # charliecrane.dev
 
 Personal site for **Charlie Crane** — senior test engineer, automation & DevOps,
-served at <https://charliecrane.dev> (the old `testingcharlie.co.uk` domain
-308-redirects here; see `vercel.json`). The repo is still called `testingcharlie`. A
+served at <https://charliecrane.dev> (the old domain 308-redirects here; see
+`vercel.json`). The repo is still called `testingcharlie`. A
 single page with a short bio, the tools I'm using, real GitHub activity (a
 `git log` panel and a contribution grid baked at build time) and the blog.
 Ships with a light/dark theme toggle.
