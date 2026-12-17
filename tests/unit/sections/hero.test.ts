@@ -14,7 +14,8 @@ describe("renderHeroTitle", () => {
   it("renders the title followed by the separately styled stop", () => {
     const title = renderHeroTitle(sample);
     expect(title.tagName).toBe("H1");
-    expect(title.querySelector(".hero__title-dot")?.textContent).toBe(".");
+    expect(title.querySelector(".hero__title-stop")?.textContent).toBe(".");
+    expect(title.id).toBe("hero-title");
     expect(title.textContent).toBe("Hello there.");
   });
 });
@@ -28,9 +29,10 @@ describe("renderHeroEyebrow", () => {
 });
 
 describe("renderHero", () => {
-  it("is the #intro section holding only the eyebrow and headline", () => {
+  it("is the #top section holding only the eyebrow and headline", () => {
     const hero = renderHero(siteConfig.hero);
-    expect(hero.getAttribute("id")).toBe("intro");
+    expect(hero.getAttribute("id")).toBe("top");
+    expect(hero.getAttribute("aria-labelledby")).toBe("hero-title");
     expect(hero.querySelector("h1")?.textContent).toBe("I write tests that run themselves.");
     expect(hero.querySelector(".hero__eyebrow--long")?.textContent).toBe(
       "Senior Test Engineer · Test Automation & DevOps · Bristol, UK",

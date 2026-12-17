@@ -7,8 +7,10 @@ describe("renderTools", () => {
     const section = renderTools(siteConfig.tools, siteConfig.ui.sectionLabels.tools);
     expect(section.tagName).toBe("SECTION");
     expect(section.getAttribute("id")).toBe("tools");
-    expect(section.getAttribute("aria-label")).toBe("Tools");
-    expect(section.querySelector(".prompt")?.textContent).toBe("~/tools");
-    expect(section.querySelector(".tools__intro")?.textContent).toBe("What I'm reaching for most right now");
+    expect(section.getAttribute("aria-labelledby")).toBe("tools-label");
+    expect(section.querySelector(".section__label")?.textContent).toBe("~/tools");
+    expect(section.querySelector(".section__label-col .section__intro")?.textContent).toBe(
+      "What I'm reaching for most right now",
+    );
   });
 });

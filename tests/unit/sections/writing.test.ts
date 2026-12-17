@@ -40,7 +40,7 @@ describe("renderWriting", () => {
   it("renders a row per post when posts exist", () => {
     const writing = renderWriting([post, { ...post, title: "Second" }], siteConfig.ui);
     expect(writing.getAttribute("id")).toBe("writing");
-    expect(writing.querySelector(".prompt")?.textContent).toBe(siteConfig.ui.sectionLabels.writing);
+    expect(writing.querySelector("h2.section__label")?.textContent).toBe(siteConfig.ui.sectionLabels.writing);
     expect(writing.querySelectorAll(".post")).toHaveLength(2);
     expect(writing.querySelector(".writing__soon")).toBeNull();
   });

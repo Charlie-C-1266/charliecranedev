@@ -1,11 +1,13 @@
 import { el } from "../dom.js";
 import type { ToolsContent } from "../types.js";
+import { renderSection } from "./shell.js";
 
-/** Tools band: the section label and its intro line. */
+/** Tools (`~/tools`): the label and intro line. The tools list and language bar come later. */
 export function renderTools(tools: ToolsContent, label: string): HTMLElement {
-  return el("section", {
-    class: "tools",
-    attrs: { id: "tools", "aria-label": "Tools" },
-    children: [el("div", { class: "prompt", text: label }), el("p", { class: "tools__intro", text: tools.intro })],
+  return renderSection({
+    id: "tools",
+    label,
+    aside: [el("p", { class: "section__intro", text: tools.intro })],
+    content: [],
   });
 }

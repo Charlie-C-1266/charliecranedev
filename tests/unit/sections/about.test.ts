@@ -4,7 +4,6 @@ import { siteConfig } from "../../../src/config.js";
 import type { AboutContent } from "../../../src/types.js";
 
 const sample: AboutContent = {
-  heading: "About",
   lead: "A short bio.",
   highlights: [
     { term: "Focus", detail: "Test automation" },
@@ -23,17 +22,13 @@ describe("renderAboutHighlight", () => {
 });
 
 describe("renderAbout", () => {
-  it("is the #about section, labelled for screen readers", () => {
+  it("is the #about section shell, labelled by its ~/about heading", () => {
     const section = renderAbout(sample, "~/about");
     expect(section.tagName).toBe("SECTION");
     expect(section.getAttribute("id")).toBe("about");
-    expect(section.getAttribute("aria-label")).toBe("About");
-  });
-
-  it("heads the band with the section label and the heading", () => {
-    const section = renderAbout(sample, "~/about");
-    expect(section.querySelector(".prompt")?.textContent).toBe("~/about");
-    expect(section.querySelector(".about__title")?.textContent).toBe("About");
+    expect(section.classList.contains("section")).toBe(true);
+    expect(section.getAttribute("aria-labelledby")).toBe("about-label");
+    expect(section.querySelector("#about-label")?.textContent).toBe("~/about");
   });
 
   it("renders the bio as a single paragraph and no links", () => {
@@ -46,8 +41,8 @@ describe("renderAbout", () => {
 
   it("renders a dt/dd pair per highlight, in order", () => {
     const section = renderAbout(sample, "~/about");
-    expect(section.querySelectorAll(".about__highlights dt")).toHaveLength(2);
-    expect(section.querySelectorAll(".about__highlights dd")).toHaveLength(2);
+    expect(section.querySelectorAll(".about__list dt")).toHaveLength(2);
+    expect(section.querySelectorAll(".about__list dd")).toHaveLength(2);
     expect(section.querySelector(".about__term")?.textContent).toBe("Focus");
   });
 

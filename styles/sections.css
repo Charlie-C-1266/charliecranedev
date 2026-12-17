@@ -1,0 +1,147 @@
+/*
+ * The hero, the shared section shell (brief §3), plus the About section's content.
+ *
+ * Shell markup (src/sections/shell.ts):
+ *   section.section#<id>
+ *     .section__label-col > h2.section__label (+ .section__intro)
+ *     .section__content
+ */
+
+/* ------------------------------------------------------------------ hero -- */
+
+.hero {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--hero-pad-top) var(--gutter) var(--hero-pad-bottom);
+}
+
+.hero__kicker {
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.hero__eyebrow--short {
+  display: none;
+}
+
+.hero__title {
+  max-width: 900px;
+  color: var(--ink);
+  font-size: var(--text-h1);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.hero__title-stop {
+  color: var(--accent);
+}
+
+/* ----------------------------------------------------------------- shell -- */
+
+.section {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px var(--col-gap);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--section-pad) var(--gutter);
+  border-top: 1px solid var(--rule);
+}
+
+.section__label-col {
+  flex: 0 0 var(--label-col);
+}
+
+.section__content {
+  flex: 1 1 var(--content-col);
+  min-width: 0;
+}
+
+.section__label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading);
+}
+
+.section__intro {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+/* ----------------------------------------------------------------- about -- */
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px var(--col-gap);
+}
+
+.about__lead {
+  flex: 1 1 300px;
+  color: var(--body2);
+  font-size: var(--text-lead);
+  line-height: var(--leading);
+}
+
+.about__list {
+  flex: 1 1 300px;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 14px 16px;
+  align-content: start;
+}
+
+.about__term {
+  padding-top: 2px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.about__detail {
+  color: var(--body);
+  font-size: var(--text-small);
+}
+
+/* ------------------------------------------------------------ responsive -- */
+
+@media (max-width: 860px) {
+  .hero {
+    padding: 72px 20px 80px;
+  }
+
+  .section {
+    padding: 56px 20px;
+  }
+
+  .section__label-col {
+    flex-basis: 100%;
+  }
+
+  /* The eyebrow swaps at the same breakpoint as the header's mobile menu. */
+  .hero__eyebrow--long {
+    display: none;
+  }
+
+  .hero__eyebrow--short {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .about__list {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .about__detail {
+    margin-bottom: 12px;
+  }
+}

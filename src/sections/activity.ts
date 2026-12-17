@@ -1,18 +1,13 @@
-import { el } from "../dom.js";
 import type { ActivityData, SiteConfig } from "../types.js";
-import { renderTerminal } from "./git-log.js";
+import { renderCommitList } from "./git-log.js";
 import { renderGitHubPanel } from "./github-panel.js";
+import { renderSection } from "./shell.js";
 
-/** Activity section: git-log terminal + GitHub panel side by side. */
+/** Activity (`~/activity`): the commit list and the GitHub panel, inside the section shell. */
 export function renderActivity(config: SiteConfig, data: ActivityData): HTMLElement {
-  const grid = el("div", {
-    class: "activity__grid",
-    children: [renderTerminal(config.identity, data.commits, config.ui), renderGitHubPanel(data.github, config.ui)],
-  });
-
-  return el("section", {
-    class: "activity",
-    attrs: { id: "activity", "aria-label": "Recent activity" },
-    children: [el("div", { class: "prompt", text: config.ui.sectionLabels.activity }), grid],
+  return renderSection({
+    id: "activity",
+    label: config.ui.sectionLabels.activity,
+    content: [renderCommitList(data.commits), renderGitHubPanel(data.github, config.ui)],
   });
 }

@@ -1,0 +1,84 @@
+/*
+ * Footer (brief §4): the page background with a rule on top, the headline,
+ * the email link and a mono bottom row with the credit and social links.
+ */
+
+.site-footer__inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 96px var(--gutter) 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.site-footer__title {
+  color: var(--ink);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.site-footer__email {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  overflow-wrap: anywhere;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 80px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -10px;
+}
+
+.site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  transition: background-color 200ms ease;
+}
+
+.site-footer__link:hover,
+.site-footer__link:focus-visible {
+  background-color: var(--pill);
+  color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .site-footer__inner {
+    padding: 72px 20px 16px;
+  }
+
+  .site-footer__links {
+    margin-left: -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer__link {
+    transition: none;
+  }
+}

@@ -1,11 +1,15 @@
 import { el } from "../dom.js";
 import type { HeroContent } from "../types.js";
 
+/** Id of the hero headline, which names the hero section. */
+export const HERO_TITLE_ID = "hero-title";
+
 /** Hero H1: the title text followed by its accent full stop. */
 export function renderHeroTitle(hero: HeroContent): HTMLHeadingElement {
   return el("h1", {
     class: "hero__title",
-    children: [hero.title, el("span", { class: "hero__title-dot", text: hero.titleStop })],
+    attrs: { id: HERO_TITLE_ID },
+    children: [hero.title, el("span", { class: "hero__title-stop", text: hero.titleStop })],
   });
 }
 
@@ -23,12 +27,11 @@ export function renderHeroEyebrow(hero: HeroContent): HTMLParagraphElement {
   });
 }
 
-/** Hero: the eyebrow and the headline, nothing else. */
+/** Hero (`#top`): the eyebrow and the headline, nothing else. */
 export function renderHero(hero: HeroContent): HTMLElement {
   return el("section", {
     class: "hero",
-    // The intro landmark and skip-link target.
-    attrs: { id: "intro", "aria-label": "Introduction" },
-    children: [el("div", { children: [renderHeroEyebrow(hero), renderHeroTitle(hero)] })],
+    attrs: { id: "top", "aria-labelledby": HERO_TITLE_ID },
+    children: [renderHeroEyebrow(hero), renderHeroTitle(hero)],
   });
 }

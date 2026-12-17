@@ -1,6 +1,7 @@
 import { el, linkTo } from "../dom.js";
 import type { ElChild } from "../dom.js";
 import type { Post, UiLabels } from "../types.js";
+import { renderSection } from "./shell.js";
 
 /**
  * A writing row: title + blurb on the left, date + read time on the right.
@@ -32,12 +33,8 @@ export function renderComingSoon(label: string): HTMLElement {
   });
 }
 
-/** Writing section: a list of post rows, or the empty placeholder when empty. */
+/** Writing (`~/writing`): a list of post rows, or the empty placeholder when empty. */
 export function renderWriting(posts: Post[], ui: UiLabels): HTMLElement {
   const body: ElChild[] = posts.length > 0 ? posts.map(renderPostRow) : [renderComingSoon(ui.writingEmpty)];
-  return el("section", {
-    class: "writing",
-    attrs: { id: "writing", "aria-label": "Writing" },
-    children: [el("div", { class: "prompt", text: ui.sectionLabels.writing }), ...body],
-  });
+  return renderSection({ id: "writing", label: ui.sectionLabels.writing, content: body });
 }

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderCommitList, renderCommitRow, renderTerminal } from "../../../src/sections/git-log.js";
-import { siteConfig } from "../../../src/config.js";
+import { renderCommitList, renderCommitRow } from "../../../src/sections/git-log.js";
 import type { Commit } from "../../../src/types.js";
 
 // A fixed clock, so the rendered ages are deterministic rather than drifting
@@ -40,17 +39,5 @@ describe("renderCommitList", () => {
     const list = renderCommitList([withUrl, withoutUrl], now);
     expect(list.getAttribute("data-testid")).toBe("commit-list");
     expect(list.querySelectorAll(".commit")).toHaveLength(2);
-  });
-});
-
-describe("renderTerminal", () => {
-  it("builds the shell prompt title and branch", () => {
-    const terminal = renderTerminal(siteConfig.identity, [withUrl], siteConfig.ui, now);
-    const { shellUser, shellHost } = siteConfig.identity;
-    expect(terminal.querySelector(".terminal__title")?.textContent).toBe(
-      `${shellUser}@${shellHost}: ${siteConfig.ui.terminal.command}`,
-    );
-    expect(terminal.querySelector(".terminal__branch")?.textContent).toBe(siteConfig.ui.terminal.branch);
-    expect(terminal.querySelector('[data-testid="commit-list"]')).not.toBeNull();
   });
 });

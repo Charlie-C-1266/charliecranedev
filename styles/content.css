@@ -1,0 +1,155 @@
+/*
+ * Interim styles for the Activity and Writing content, so it sits plainly
+ * inside the section shell. The redesigned calendar, repo filter, commit list
+ * and writing rows replace these.
+ */
+
+.commit-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.commit {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  min-height: var(--target);
+  padding: 8px 0;
+}
+
+.commit__hash {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.commit__msg {
+  overflow: hidden;
+  color: var(--body);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit:hover .commit__msg {
+  text-decoration: underline;
+}
+
+.commit__time {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.github {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.github__head,
+.github__caption,
+.github__link {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.github__head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.github__link {
+  align-self: flex-start;
+  color: var(--ink);
+}
+
+.heatmap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-columns: 11px;
+  gap: 3px;
+  overflow-x: auto;
+}
+
+.heatmap--empty {
+  display: none;
+}
+
+.heatmap__cell {
+  border-radius: 2px;
+  background: var(--cell);
+}
+
+.heatmap__cell--l1 {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.heatmap__cell--l2 {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.heatmap__cell--l3 {
+  background: color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+.heatmap__cell--l4 {
+  background: var(--accent);
+}
+
+.post {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px;
+  margin: 0 -12px;
+  border-radius: 4px;
+}
+
+.post:hover {
+  background: var(--hover-row);
+}
+
+.post__title {
+  display: block;
+  color: var(--ink);
+  font-size: var(--text-lead);
+  font-weight: 600;
+}
+
+.post__blurb {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.post__meta {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.writing__soon {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.writing__cursor {
+  color: var(--accent);
+  animation: caret-blink 1.1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writing__cursor {
+    animation: none;
+  }
+}

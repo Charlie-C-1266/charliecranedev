@@ -1,7 +1,6 @@
 import { el, linkTo } from "../dom.js";
 import { relativeTime } from "../time.js";
-import type { Commit, Identity, UiLabels } from "../types.js";
-import { trafficLights } from "./chrome.js";
+import type { Commit } from "../types.js";
 
 /**
  * A single commit row: short hash · message · relative time. The age is
@@ -25,33 +24,11 @@ export function renderCommitRow(commit: Commit, now: Date = new Date()): HTMLEle
   return linkTo(commit.url ?? "#", "commit", children);
 }
 
-/** The scrolling body of the terminal holding all commit rows. */
+/** The commit list: one row per commit. */
 export function renderCommitList(commits: Commit[], now: Date = new Date()): HTMLElement {
   return el("div", {
-    class: "terminal__body",
+    class: "commit-list",
     attrs: { "data-testid": "commit-list" },
     children: commits.map((commit) => renderCommitRow(commit, now)),
   });
-}
-
-/** git-log terminal card: chrome bar + `git log --oneline` output. */
-export function renderTerminal(
-  identity: Identity,
-  commits: Commit[],
-  ui: UiLabels,
-  now: Date = new Date(),
-): HTMLElement {
-  const bar = el("div", {
-    class: "terminal__bar",
-    children: [
-      ...trafficLights(),
-      el("span", {
-        class: "terminal__title",
-        text: `${identity.shellUser}@${identity.shellHost}: ${ui.terminal.command}`,
-      }),
-      el("span", { class: "terminal__branch", text: ui.terminal.branch }),
-    ],
-  });
-
-  return el("div", { class: "terminal", children: [bar, renderCommitList(commits, now)] });
 }
