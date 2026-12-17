@@ -4,7 +4,6 @@ import {
   renderCell,
   renderGitHubPanel,
   renderHeatmap,
-  updateGitHubPanel,
 } from "../../../src/sections/github-panel.js";
 import { siteConfig } from "../../../src/config.js";
 import type { GitHubSummary } from "../../../src/types.js";
@@ -69,37 +68,5 @@ describe("renderGitHubPanel", () => {
     expect(link?.getAttribute("target")).toBe("_blank");
     expect(link?.textContent).toBe(siteConfig.ui.github.profileLink);
     expect(panel.querySelector(".github__head")?.textContent).toContain(siteConfig.ui.github.title);
-  });
-});
-
-describe("updateGitHubPanel", () => {
-  it("refreshes handle, heatmap, caption and link in a mounted panel", () => {
-    const panel = renderGitHubPanel(summary, siteConfig.ui);
-    const next: GitHubSummary = {
-      ...summary,
-      handle: "@charlie",
-      profileUrl: "https://github.com/charlie",
-      repoCount: 40,
-      contributions: [{ level: 1, count: 1 }],
-    };
-    updateGitHubPanel(panel, next);
-
-    expect(panel.querySelector('[data-testid="github-handle"]')?.textContent).toBe("@charlie");
-    expect(panel.querySelector('[data-testid="github-caption"]')?.textContent).toContain("· 40 repos");
-    expect(panel.querySelectorAll(".heatmap__cell")).toHaveLength(1);
-    expect(panel.querySelector('[data-testid="github-link"]')?.getAttribute("href")).toBe("https://github.com/charlie");
-  });
-
-  it("collapses the heatmap when hydrated data has no contributions", () => {
-    const panel = renderGitHubPanel(summary, siteConfig.ui);
-    updateGitHubPanel(panel, { ...summary, contributionCount: 0, contributions: [] });
-    const heatmap = panel.querySelector('[data-testid="heatmap"]');
-    expect(heatmap?.classList.contains("heatmap--empty")).toBe(true);
-    expect(panel.querySelector('[data-testid="github-caption"]')?.textContent).toBe("34 public repos");
-  });
-
-  it("is a safe no-op when the panel lacks the expected nodes", () => {
-    const bare = document.createElement("div");
-    expect(() => updateGitHubPanel(bare, summary)).not.toThrow();
   });
 });

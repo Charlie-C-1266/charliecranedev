@@ -1,4 +1,4 @@
-import { el, externalLink, replaceChildren } from "../dom.js";
+import { el, externalLink } from "../dom.js";
 import type { ContributionCell, GitHubSummary, UiLabels } from "../types.js";
 
 /**
@@ -59,28 +59,4 @@ export function renderGitHubPanel(github: GitHubSummary, ui: UiLabels): HTMLElem
     attrs: { "data-testid": "github-panel", "aria-label": "GitHub activity" },
     children: [head, renderHeatmap(github.contributions), caption, el("div", { class: "github__spacer" }), link],
   });
-}
-
-/** Update a mounted GitHub panel with fresh data (after live hydration). */
-export function updateGitHubPanel(panel: Element, github: GitHubSummary): void {
-  const handle = panel.querySelector('[data-testid="github-handle"]');
-  if (handle) {
-    handle.textContent = github.handle;
-  }
-
-  const heatmap = panel.querySelector('[data-testid="heatmap"]');
-  if (heatmap) {
-    replaceChildren(heatmap, github.contributions.map(renderCell));
-    heatmap.classList.toggle("heatmap--empty", github.contributions.length === 0);
-  }
-
-  const caption = panel.querySelector('[data-testid="github-caption"]');
-  if (caption) {
-    caption.textContent = contributionSummary(github);
-  }
-
-  const link = panel.querySelector('[data-testid="github-link"]');
-  if (link) {
-    link.setAttribute("href", github.profileUrl);
-  }
 }

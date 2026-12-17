@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { seedActivity, seedGitHub } from "../../src/seed.js";
-import { recentCommits } from "../../src/github-activity.generated.js";
+import { profileUrl, recentCommits } from "../../src/github-activity.generated.js";
 import { siteConfig } from "../../src/config.js";
 
 // The seed is now build-baked real data (scripts/github.mjs), so these assert
 // structure/provenance rather than specific placeholder values.
 describe("seed data", () => {
-  it("derives the github summary branding from the site config", () => {
+  it("takes the handle from the site config and the profile URL from the bake", () => {
     expect(seedGitHub.handle).toBe(siteConfig.identity.githubHandle);
-    expect(seedGitHub.profileUrl).toBe(siteConfig.identity.githubUrl);
+    expect(seedGitHub.profileUrl).toBe(profileUrl);
   });
 
   it("carries well-formed, non-negative github figures", () => {

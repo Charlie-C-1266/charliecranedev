@@ -69,8 +69,9 @@ describe("Content-Security-Policy", () => {
     expect(vercelConfig).not.toContain("fonts.gstatic.com");
   });
 
-  it("still allows the GitHub API as the only external connect origin", () => {
-    expect(vercelConfig).toContain("connect-src 'self' https://api.github.com");
+  it("allows no external connect origin — GitHub data is baked at build time", () => {
+    expect(vercelConfig).toMatch(/connect-src 'self'"/);
+    expect(vercelConfig).not.toContain("api.github.com");
   });
 
   it("links only self-hosted fonts from the page head", () => {

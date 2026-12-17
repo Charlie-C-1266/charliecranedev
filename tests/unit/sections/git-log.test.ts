@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderCommitList, renderCommitRow, renderTerminal, updateCommitList } from "../../../src/sections/git-log.js";
+import { renderCommitList, renderCommitRow, renderTerminal } from "../../../src/sections/git-log.js";
 import { siteConfig } from "../../../src/config.js";
 import type { Commit } from "../../../src/types.js";
 
@@ -35,18 +35,11 @@ describe("renderCommitRow", () => {
   });
 });
 
-describe("renderCommitList / updateCommitList", () => {
+describe("renderCommitList", () => {
   it("renders a row per commit under the test hook", () => {
     const list = renderCommitList([withUrl, withoutUrl], now);
     expect(list.getAttribute("data-testid")).toBe("commit-list");
     expect(list.querySelectorAll(".commit")).toHaveLength(2);
-  });
-
-  it("replaces the rows in place", () => {
-    const list = renderCommitList([withUrl], now);
-    updateCommitList(list, [withoutUrl, withUrl, withoutUrl], now);
-    expect(list.querySelectorAll(".commit")).toHaveLength(3);
-    expect(list.querySelector(".commit__hash")?.textContent).toBe("7e40b1");
   });
 });
 

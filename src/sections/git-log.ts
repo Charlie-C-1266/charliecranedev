@@ -1,4 +1,4 @@
-import { el, linkTo, replaceChildren } from "../dom.js";
+import { el, linkTo } from "../dom.js";
 import { relativeTime } from "../time.js";
 import type { Commit, Identity, UiLabels } from "../types.js";
 import { trafficLights } from "./chrome.js";
@@ -32,14 +32,6 @@ export function renderCommitList(commits: Commit[], now: Date = new Date()): HTM
     attrs: { "data-testid": "commit-list" },
     children: commits.map((commit) => renderCommitRow(commit, now)),
   });
-}
-
-/** Re-render an existing commit list in place (used after live hydration). */
-export function updateCommitList(list: Element, commits: Commit[], now: Date = new Date()): void {
-  replaceChildren(
-    list,
-    commits.map((commit) => renderCommitRow(commit, now)),
-  );
 }
 
 /** git-log terminal card: chrome bar + `git log --oneline` output. */

@@ -22,19 +22,14 @@ src/
   types.ts              All domain interfaces (the compile-time contract)
   config.ts             Hand-authored content + settings  ← edit this
   posts.generated.ts    Blog manifest, generated from content/blog/*.md
-  seed.ts               Fallback/first-paint data for the live panels
+  seed.ts               Activity data, read from the build-baked GitHub module
   dom.ts                Typed element helpers (el, linkTo, externalLink…)
   time.ts               relativeTime() for git-log timestamps
   theme.ts              ThemeController (localStorage + prefers-color-scheme)
   reporting.ts          Dependency-free client error/RUM reporting seam
-  github/
-    api-types.ts        Narrow shapes of the GitHub REST responses
-    client.ts           GitHubClient — injectable fetch, no token required
-    mappers.ts          Pure API→domain mappers (commits, heat levels)
-  data-source.ts        LiveDataSource — live GitHub with seed fallback
   sections/             One render module per section (nav, hero, about, tools,
                         git-log, github-panel, activity, writing, footer, chrome)
-  app.ts                renderPage + mountApp (composition + hydration)
+  app.ts                renderPage + mountApp (composition + theme wiring)
   main.ts               Entry point: builds real deps, calls mountApp
 content/
   blog/                 Authored posts in Markdown (+ _template.md) ← write here
@@ -48,8 +43,8 @@ scripts/
   seo.mjs               SEO/social generators (OG, JSON-LD, robots, sitemap)
   gen-assets.mjs        Regenerate favicons + OG card (npm run gen:assets)
 tests/
-  unit/                 Vitest (jsdom) — render fns, theme, client, mappers, CSP, blog
-  e2e/                  Playwright — theme, hydration, responsive, a11y, blog
+  unit/                 Vitest (jsdom) — render fns, theme, GitHub bake, CSP, SEO, blog
+  e2e/                  Playwright — theme, activity, responsive, a11y, blog
 vercel.json             Build/output settings + security headers (CSP etc.)
 ```
 
@@ -59,10 +54,11 @@ only module that reaches for real browser globals.
 
 ## Data & the GitHub API
 
-The recent-activity section shows **real** GitHub data, never placeholders. It is
-sourced in two ways:
+The activity section shows **real** GitHub data, never placeholders. It is
+**baked at build time only** — the browser makes no GitHub API calls and the CSP
+allows no external `connect-src`:
 
-**Baked at build time** (`scripts/build-github-activity.mjs` → the committed
+**The bake** (`scripts/build-github-activity.mjs` → the committed
 `src/github-activity.generated.ts`, consumed by `src/seed.ts`):
 
 - **recent commits** ← read from the repos you most recently pushed to
@@ -81,12 +77,9 @@ sourced in two ways:
   collection`). This needs authentication, so it is fetched **only when
   `GH_CONTRIB_TOKEN` is set** at build time.
 
-**Refreshed live at runtime** — `LiveDataSource` re-fetches the repo count and
-profile in the browser so they stay current between deploys. Any failure
-(offline, rate-limited) is swallowed and the baked data stays. The commit feed
-is _not_ among these: it hydrates from `GET /users/{user}/events/public`, which
-no longer carries commit details, so it always falls back to the baked list.
-Keeping it fresh is the scheduled rebuild's job (below).
+Keeping the baked data fresh is the scheduled rebuild's job (below), so the
+commits, the calendar and the repo count always come from the same bake and
+agree with each other.
 
 **Timestamps are formatted at render, not at build.** `Commit.dateIso` carries
 the raw ISO string and the age ("2h ago") is computed against the visitor's
@@ -132,8 +125,7 @@ public repo count — no fabricated grid.
    `src/github-activity.generated.ts`.
 
 Each deploy re-bakes fresh data — including the daily scheduled one above. The
-calendar reflects the last 12 months as of the build, and is the one piece that
-_only_ a rebuild can refresh (the browser has no token).
+calendar reflects the last 12 months as of the build.
 
 ## Writing (the blog)
 
@@ -291,7 +283,7 @@ saved theme before first paint to avoid a flash.
 
 All hand-authored content lives in `src/config.ts`:
 
-- **GitHub account** — `identity.githubUsername` drives the live API (currently
+- **GitHub account** — `identity.githubUsername` names the account (currently
   `Charlie-C-1266`); `identity.githubHandle` is the displayed `@handle`.
 - **Socials** — GitHub, LinkedIn and Portfolio & CV in `socials[]`.
 - **Copy** — `hero`, `about`, `tools` and `footer` hold the on-page wording.
