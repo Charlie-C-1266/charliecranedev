@@ -2,11 +2,10 @@
 // the file when emitting JavaScript. Everything the UI renders is described
 // here, so a typo in the data or a render function is caught before it ships.
 
+import type { ContributionWeek, LanguageShare, RepoCommit } from "./github/activity-types.js";
+
 /** The only piece of persistent UI state. */
 export type Theme = "light" | "dark";
-
-/** GitHub contribution-cell intensity, 0 (empty) … 4 (hottest). */
-export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 
 /** A link shown in the nav or elsewhere. */
 export interface NavItem {
@@ -14,94 +13,85 @@ export interface NavItem {
   href: string;
 }
 
-/** A social link in the footer. */
-export interface SocialLink {
-  label: string;
-  href: string;
-}
+/** Which icon a social link shows in the header. */
+export type SocialIcon = "github" | "linkedin" | "portfolio";
 
-/** A mono chip such as "GitHub ↗" or a `mailto:` contact. */
-export interface ContactChip {
+/** A social link (GitHub, LinkedIn, Portfolio & CV). */
+export interface SocialLink {
+  /** Full name, the header icon's aria-label and title, e.g. "Portfolio & CV". */
   label: string;
+  /** Visible text in the footer, e.g. "Portfolio". */
+  shortLabel: string;
   href: string;
+  icon: SocialIcon;
 }
 
 /** Site identity and outbound links / settings the owner edits by hand. */
 export interface Identity {
-  /** Brand text, e.g. "testingcharlie". */
+  /** Brand text, e.g. "charliecrane". */
   brand: string;
-  /** Top-level domain suffix rendered faint, e.g. ".co.uk". */
+  /** Top-level domain suffix rendered faint, e.g. ".dev". */
   brandTld: string;
   /** Primary contact address (used for all `mailto:` links). */
   email: string;
-  /** Real GitHub account used for the live API (e.g. "Charlie-C-1266"). */
-  githubUsername: string;
-  /** Display handle shown in the GitHub panel (e.g. "@testingcharlie"). */
-  githubHandle: string;
   /** Public GitHub profile URL. */
   githubUrl: string;
-  /** Shell username shown in terminal prompts (e.g. "charlie"). */
-  shellUser: string;
-  /** Shell hostname shown in terminal prompts (e.g. "testing"). */
-  shellHost: string;
 }
 
-/** Hero (section 2) editorial content. */
+/** Hero editorial content. */
 export interface HeroContent {
-  kicker: string;
-  /** Title split across lines; a trailing accent "." is added by the renderer. */
-  titleLines: string[];
-  lead: string;
-  chips: ContactChip[];
+  /** Mono line above the headline. */
+  eyebrow: string;
+  /** Shorter eyebrow for narrow (mobile) viewports. */
+  eyebrowShort: string;
+  /** Headline text without its trailing full stop. */
+  title: string;
+  /** Trailing full stop, rendered separately in the accent colour. */
+  titleStop: string;
 }
 
-/** A single CI stat chip in the pipeline panel. */
-export interface CiStat {
-  value: string;
-  label: string;
-  /** When true the number is rendered in the strong-green accent colour. */
-  emphasis?: boolean;
-}
-
-/** CI/CD pipeline panel content. */
-export interface PipelineContent {
-  /** Stage labels, all treated as passing, e.g. ["build","lint","test","deploy"]. */
-  stages: string[];
-  stats: CiStat[];
-}
-
-/** Striped-placeholder / real screenshot for the featured browser mockup. */
-export interface Screenshot {
-  /** Real image URL. When omitted the striped placeholder + label is shown. */
-  src?: string;
-  alt: string;
-  /** Label shown inside the placeholder when no `src` is set. */
-  placeholder: string;
-}
-
-/** Featured project (section 4). */
-export interface FeaturedProject {
-  prompt: string;
-  titleLines: string[];
-  url: string;
-  urlLabel: string;
-  ciLabel: string;
-  body: string;
-  /** Metric labels without the leading check glyph, e.g. "214 tests". */
-  pills: string[];
-  actionLabel: string;
-  meta: string;
-  screenshot: Screenshot;
-}
-
-/** A secondary project card (section 6). */
-export interface WorkProject {
+/** A curated tool, linked to its official site (content/tools.json). */
+export interface Tool {
+  /** Display name, e.g. "Playwright". */
   name: string;
-  description: string;
-  /** Tech + year meta, e.g. "Node · Playwright · 2024". */
-  meta: string;
+  /** The tool's official site (https). */
   url: string;
-  passing: boolean;
+}
+
+/** Tools section copy and the curated tool list. */
+export interface ToolsContent {
+  /** Short intro under the section label. */
+  intro: string;
+  /** The tools, in display order (generated from content/tools.json). */
+  items: Tool[];
+  /**
+   * Caption under the language bar. `{month}` is replaced with the month the
+   * bar's window starts, from the baked `languageSince`.
+   */
+  languageCaption: string;
+}
+
+/** Activity section copy. The figures themselves come from {@link ActivityData}. */
+export interface ActivityContent {
+  /** Beside the accent dot in the label column, e.g. "Live from GitHub". */
+  live: string;
+  /** After the bold contribution total, e.g. " contributions in the last year". */
+  contributions: string;
+  /** Between the two headline figures, e.g. " · ". */
+  separator: string;
+  /** After the bold repo count, e.g. " public repos". */
+  publicRepos: string;
+  /** The status line when no day is hovered or focused, e.g. "Hover a day for detail". */
+  statusIdle: string;
+  /** Calendar legend ends, e.g. "less" and "more". */
+  legendLess: string;
+  legendMore: string;
+  /** The first filter button, e.g. "All repos". */
+  allRepos: string;
+  /** The filter group's accessible name, e.g. "Filter commits by repo". */
+  filterLabel: string;
+  /** The profile link under the commit list, e.g. "View all on GitHub ↗". */
+  viewAll: string;
 }
 
 /** A single labelled highlight row in the About section (term → detail). */
@@ -113,27 +103,17 @@ export interface AboutHighlight {
 }
 
 /**
- * About section: a short bio that the nav "about" link targets. Kept
- * deliberately compact — a couple of intro sentences plus a few labelled
- * highlights (specialisms, tools, current work). The full career history lives
- * on the portfolio site, linked via `cta`.
+ * About section: a short bio paragraph plus a few labelled highlights
+ * (focus, toolbox, current projects).
  */
 export interface AboutContent {
-  /** Section headline, e.g. "About". */
-  heading: string;
-  /** Intro paragraphs — a couple of short sentences, rendered one `<p>` each. */
-  lead: string[];
-  /**
-   * Optional call-to-action link shown under the intro — e.g. a pointer to the
-   * portfolio for the full career history / CV. Rendered as an anchor; an
-   * off-site href opens in a new tab with the safe rel (see {@link linkTo}).
-   */
-  cta?: { label: string; href: string };
-  /** Punchy labelled highlights shown alongside the intro. */
+  /** The bio paragraph. */
+  lead: string;
+  /** Labelled highlights shown alongside the paragraph. */
   highlights: AboutHighlight[];
 }
 
-/** A writing entry (section 7). */
+/** A writing entry. */
 export interface Post {
   title: string;
   blurb: string;
@@ -144,68 +124,51 @@ export interface Post {
   url: string;
 }
 
-/** Footer CTA (section 8). */
+/** Footer CTA. */
 export interface FooterContent {
-  prompt: string;
-  titleLines: string[];
+  /** Footer headline. */
+  title: string;
   email: string;
+  /** Bottom-row credit after "© {year} ", e.g. "Charlie Crane · Bristol". */
+  credit: string;
 }
 
-/** The two states of the theme-toggle button label (glyph + word). */
+/** The theme toggle's aria-label in each state; each names the action a click performs. */
 export interface ThemeToggleLabels {
-  /** Shown in light mode; clicking switches to dark, e.g. "☾ dark". */
+  /** Used in light mode, e.g. "Switch to dark mode". */
   toDark: string;
-  /** Shown in dark mode; clicking switches to light, e.g. "☀ light". */
+  /** Used in dark mode, e.g. "Switch to light mode". */
   toLight: string;
 }
 
 /**
- * The small fixed strings — section prompts, panel titles, button labels — that
+ * The small fixed strings — section labels, button labels — that
  * aren't part of a content list above but are still real, visible on-page copy.
  * They live here so every word the site renders is editable in this one file.
  *
- * Purely decorative glyphs (the ✓ marquee separators, the › pipeline arrows,
- * the blinking `_` cursors, the traffic-light dots) stay in the render layer,
- * and so do the invisible ARIA labels — those are structural accessibility
- * semantics rather than copy an author would want to reword.
+ * Purely decorative glyphs (the blinking `_` cursors, the traffic-light dots)
+ * stay in the render layer, and so do the invisible ARIA labels — those are
+ * structural accessibility semantics rather than copy an author would want to
+ * reword.
  */
 export interface UiLabels {
-  /** Nav contact chip, e.g. "get in touch". */
+  /** Header contact button, e.g. "Get in touch". */
   contactCta: string;
   /** Theme-toggle labels; each names the action a click performs. */
   themeToggle: ThemeToggleLabels;
-  /** The mono "$ ~/…" prompt line that heads each band. */
-  prompts: {
-    /** Recent-activity section, e.g. "$ ~/recent-activity". */
-    recentActivity: string;
-    /** About section, e.g. "$ ~/about". */
+  /** The mobile menu button's aria-label, e.g. "Menu". */
+  menu: string;
+  /** The quiet mono `~/section` label that heads each section. */
+  sectionLabels: {
+    /** About section, e.g. "~/about". */
     about: string;
-    /** Work section, e.g. "$ ~/work" (matches the nav "work" link). */
-    work: string;
-    /** Writing section, e.g. "$ ~/writing". */
+    /** Tools section, e.g. "~/tools". */
+    tools: string;
+    /** Activity section, e.g. "~/activity". */
+    activity: string;
+    /** Writing section, e.g. "~/writing". */
     writing: string;
   };
-  /** CI/CD pipeline panel (hero, right column). */
-  pipeline: {
-    /** Status word beside the green dot, e.g. "passing". */
-    status: string;
-  };
-  /** GitHub panel (recent-activity, right column). */
-  github: {
-    /** Panel heading, e.g. "github". */
-    title: string;
-    /** Profile link label, e.g. "view profile →". */
-    profileLink: string;
-  };
-  /** git-log terminal (recent-activity, left column). */
-  terminal: {
-    /** Command echoed in the title bar, e.g. "git log --oneline". */
-    command: string;
-    /** Branch chip, e.g. "main ✓". */
-    branch: string;
-  };
-  /** Word in the "✓ passing" project-card pill (the ✓ is added by the render layer). */
-  passing: string;
   /** Placeholder shown in the writing section when there are no posts yet. */
   writingEmpty: string;
 }
@@ -232,14 +195,13 @@ export interface SeoPerson {
 export interface SeoMeta {
   /** Document `<title>` and social title. */
   title: string;
-  /**
-   * `<meta name="description">`. Omit to reuse the hero lead (the on-page
-   * brief) so that sentence lives in exactly one place.
-   */
-  description?: string;
+  /** Site name for `og:site_name`, JSON-LD `WebSite.name` and the web manifest. */
+  siteName: string;
+  /** `<meta name="description">`, also used for social cards and JSON-LD. */
+  description: string;
   /**
    * Canonical production origin, no trailing slash, e.g.
-   * "https://www.testingcharlie.co.uk". Drives the canonical link, `og:url`,
+   * "https://charliecrane.dev". Drives the canonical link, `og:url`,
    * JSON-LD and the absolute URLs in robots.txt / sitemap.xml.
    */
   siteUrl: string;
@@ -256,55 +218,37 @@ export interface SiteConfig {
   identity: Identity;
   /** SEO/social metadata baked into index.html at build (single source of truth). */
   seo: SeoMeta;
-  /** Small fixed UI strings (prompts, panel titles, button labels). */
+  /** Small fixed UI strings (section labels, button labels). */
   ui: UiLabels;
   nav: NavItem[];
   socials: SocialLink[];
   hero: HeroContent;
-  pipeline: PipelineContent;
-  /** Marquee keywords (section 3), rendered twice for a seamless loop. */
-  marqueeKeywords: string[];
-  /** About / bio band; the nav "about" link scrolls here. */
   about: AboutContent;
-  featured: FeaturedProject;
-  work: WorkProject[];
+  tools: ToolsContent;
+  activity: ActivityContent;
   posts: Post[];
   footer: FooterContent;
 }
 
 /**
- * A commit row in the git-log terminal. The timestamp is carried as a raw ISO
- * string, NOT a pre-formatted "2h ago": the age is computed at render time so a
- * statically built page never claims a two-week-old commit was "just now".
+ * Everything the Tools language bar and the Activity section show, baked from
+ * GitHub at build time (src/github-activity.generated.ts, via src/seed.ts).
+ * Commit times are raw ISO strings: their relative age is worked out at render
+ * against the visitor's clock, so an old build never claims "just now".
  */
-export interface Commit {
-  hash: string;
-  message: string;
-  /** Commit authorship time, ISO 8601. Formatted for display by the renderer. */
-  dateIso: string;
-  url?: string;
-}
-
-/** One cell of the GitHub contribution heat grid. */
-export interface ContributionCell {
-  level: HeatLevel;
-  /** Contribution count for the day (used for the hover title / a11y). */
-  count: number;
-  /** ISO date of the cell, when known. */
-  date?: string;
-}
-
-/** Everything shown in the GitHub panel (section 5, right). */
-export interface GitHubSummary {
-  handle: string;
-  profileUrl: string;
-  contributions: ContributionCell[];
-  contributionCount: number;
-  repoCount: number;
-}
-
-/** The live-capable data shown in the recent-activity section. */
 export interface ActivityData {
-  commits: Commit[];
-  github: GitHubSummary;
+  /** The curated filter repos, in display order ("All repos" is added first by the UI). */
+  repos: string[];
+  /** Human commits from those repos, newest first (at most 10 per repo). */
+  commits: RepoCommit[];
+  /** The last year's calendar, one Sunday-first column per week (empty without a build token). */
+  weeks: ContributionWeek[];
+  /** Contributions in the last year. */
+  contributionTotal: number;
+  publicRepoCount: number;
+  profileUrl: string;
+  /** Language-bar shares (TypeScript, Python, CSS, Other); empty when unknown. */
+  languages: LanguageShare[];
+  /** Start of the language bar's window, `YYYY-MM-DD`. */
+  languageSince: string;
 }

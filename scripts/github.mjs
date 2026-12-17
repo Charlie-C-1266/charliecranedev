@@ -1,21 +1,30 @@
-// Build-time GitHub activity fetch. Bakes REAL recent activity into
-// src/github-activity.generated.ts so the recent-activity section never ships
-// fabricated data.
+// Build-time GitHub activity bake. Writes REAL activity into
+// src/github-activity.generated.ts so the page never ships fabricated data; a
+// nightly scheduled rebuild (.github/workflows/refresh-github-activity.yml)
+// keeps it current.
 //
-// Two tiers of data:
-//   - Public (recent commits, public repo count, profile URL) come from the
-//     UNAUTHENTICATED REST API — no token needed. NB: the public *events*
-//     endpoint no longer returns commit details in its PushEvent payloads, so
-//     we read commits from the recently-pushed repos' /commits endpoints.
-//   - The contribution CALENDAR + yearly total need an authenticated GraphQL
-//     call, so they are fetched only when GH_CONTRIB_TOKEN is set (a read-only
-//     GitHub PAT, kept as a build secret, never shipped to the browser).
+// What is baked:
+//   - commits from the curated filter repos (content/activity-repos.json),
+//     ≤10 per repo, bots skipped, merged newest first;
+//   - the full last-year contribution calendar + total (GraphQL, token only);
+//   - the public repo count and profile URL;
+//   - language shares across own, public, non-fork repos pushed in the last
+//     6 months (TypeScript / Python / CSS / Other).
 //
-// Without the token the calendar stays empty and the panel shows real repos
-// only — never a fake grid. This module holds pure, unit-tested helpers plus the
-// network fetchers; scripts/build-github-activity.mjs is the thin I/O shell.
+// This module holds pure, unit-tested shaping functions plus thin network
+// fetchers; scripts/build-github-activity.mjs is the I/O shell. Any fetch
+// failure keeps the last committed file (see planBake), so a rate limit or an
+// outage never blocks a build and never bakes partial or invented numbers.
 
-const SHORT_HASH_LENGTH = 6;
+const SHORT_SHA_LENGTH = 6;
+/** Commits kept per filter repo (the brief's cap). */
+export const COMMITS_PER_REPO = 10;
+/** Repos listed when computing language shares. */
+const LANGUAGE_REPO_PAGE = 50;
+/** How far back a push still counts towards the language bar. */
+const LANGUAGE_WINDOW_MONTHS = 6;
+/** The named language-bar segments, in display order; everything else is "Other". */
+export const NAMED_LANGUAGES = ["TypeScript", "Python", "CSS"];
 
 /** First line of a commit message (git-log --oneline style). */
 function firstLine(message) {
@@ -23,23 +32,14 @@ function firstLine(message) {
   return newline === -1 ? message : message.slice(0, newline);
 }
 
-/**
- * Pick the `owner/repo` names to read commits from: the user's own,
- * non-fork, non-archived repos, already ordered newest-pushed-first by the API,
- * capped at `max`. Using the repos endpoint (not the events feed) means a repo
- * shows up as soon as it's public + recently pushed — no dependency on a public
- * PushEvent existing, which past private pushes never generate.
- */
-export function selectRepos(repos, max) {
-  return (
-    repos
-      // Public only — never surface private-repo commits, even when the build is
-      // authenticated (an authed /repos call also returns private repos).
-      .filter((repo) => !repo.fork && !repo.archived && !repo.private)
-      .slice(0, max)
-      .map((repo) => repo.full_name)
-  );
+/** Prefer `GITHUB_TOKEN` (the brief's name), fall back to `GH_CONTRIB_TOKEN` (set on Vercel). Blank means unset. */
+export function resolveToken(env) {
+  return env.GITHUB_TOKEN || env.GH_CONTRIB_TOKEN || undefined;
 }
+
+// ---------------------------------------------------------------------------
+// Commits
+// ---------------------------------------------------------------------------
 
 /** A GitHub App / bot account login, e.g. `dependabot[bot]`, `github-actions[bot]`. */
 const BOT_LOGIN = /\[bot\]$/i;
@@ -83,168 +83,260 @@ export function mapRestCommits(restCommits) {
   return mapped;
 }
 
-/**
- * Merge commit records from several repos into newest-first commit view models,
- * de-duplicated by SHA and capped at `limit`.
- *
- * The ISO timestamp is baked verbatim rather than a formatted "2h ago": the
- * page formats it against the visitor's clock, so a build that goes a fortnight
- * without a rebuild shows a two-week-old age instead of freezing on "just now".
- */
-export function buildRecentCommits(records, limit) {
-  const seen = new Set();
-  return records
-    .filter((r) => r.dateIso && !seen.has(r.sha) && seen.add(r.sha))
-    .sort((a, b) => b.dateIso.localeCompare(a.dateIso))
-    .slice(0, limit)
-    .map((r) => ({
-      hash: r.sha.slice(0, SHORT_HASH_LENGTH),
-      message: r.message,
-      dateIso: r.dateIso,
-      url: r.url,
+const newestFirst = (a, b) => b.dateIso.localeCompare(a.dateIso);
+
+/** One filter repo's `/commits` response → its human commits, newest first, capped at `cap`. */
+export function toRepoCommits(repo, restCommits, cap = COMMITS_PER_REPO) {
+  return mapRestCommits(restCommits)
+    .filter((c) => c.dateIso)
+    .sort(newestFirst)
+    .slice(0, cap)
+    .map((c) => ({
+      repo,
+      sha: c.sha,
+      shortSha: c.sha.slice(0, SHORT_SHA_LENGTH),
+      message: c.message,
+      dateIso: c.dateIso,
+      url: c.url,
     }));
 }
 
-/** GitHub GraphQL contributionLevel enum → our 0–4 HeatLevel. */
-export function levelFromContribution(level) {
-  switch (level) {
-    case "FIRST_QUARTILE":
-      return 1;
-    case "SECOND_QUARTILE":
-      return 2;
-    case "THIRD_QUARTILE":
-      return 3;
-    case "FOURTH_QUARTILE":
-      return 4;
-    default:
-      return 0;
-  }
+/**
+ * Merge per-repo commit lists into one newest-first list, de-duplicated by SHA.
+ * The ISO timestamp is baked verbatim: the page formats the relative age
+ * against the visitor's clock, so an old build shows an honest old age.
+ */
+export function mergeRepoCommits(perRepo) {
+  const seen = new Set();
+  return perRepo
+    .flat()
+    .filter((c) => !seen.has(c.sha) && seen.add(c.sha))
+    .sort(newestFirst);
+}
+
+// ---------------------------------------------------------------------------
+// Contribution calendar
+// ---------------------------------------------------------------------------
+
+/** Heat level from a day's count: 0 → 0, 1–3 → 1, 4–9 → 2, 10–19 → 3, 20+ → 4. */
+export function contributionLevel(count) {
+  if (count >= 20) return 4;
+  if (count >= 10) return 3;
+  if (count >= 4) return 2;
+  if (count >= 1) return 1;
+  return 0;
+}
+
+/** GraphQL calendar weeks → `{date, count, level}` columns, keeping the Sunday-first week structure. */
+export function toContributionWeeks(weeks) {
+  return weeks.map((week) =>
+    week.contributionDays.map((day) => ({
+      date: day.date,
+      count: day.contributionCount,
+      level: contributionLevel(day.contributionCount),
+    })),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Languages
+// ---------------------------------------------------------------------------
+
+/** The date `months` calendar months before `now` (UTC), as `YYYY-MM-DD`. */
+export function monthsBefore(now, months) {
+  const cutoff = new Date(now.getTime());
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - months);
+  return cutoff.toISOString().slice(0, 10);
 }
 
 /**
- * Flatten the last `weekCount` weeks of a GraphQL contribution calendar into
- * heat cells (newest weeks kept so the strip fits the panel's ~15-week design).
+ * Repos that count towards the language bar: own, public, non-fork,
+ * non-archived and pushed on or after `cutoff` (`YYYY-MM-DD`). Public only,
+ * even on an authenticated build, so private code never shapes the page.
  */
-export function calendarCells(weeks, weekCount) {
-  const recent = weeks.slice(-weekCount);
-  const cells = [];
-  for (const week of recent) {
-    for (const day of week.contributionDays) {
-      cells.push({
-        level: levelFromContribution(day.contributionLevel),
-        count: day.contributionCount,
-        date: day.date,
-      });
+export function selectLanguageRepos(repos, cutoff) {
+  return repos
+    .filter((r) => !r.fork && !r.archived && !r.private && (r.pushed_at ?? "") >= cutoff)
+    .map((r) => r.full_name);
+}
+
+/** Sum several `/languages` responses ({language: bytes}) into one total per language. */
+export function sumLanguageBytes(perRepo) {
+  const totals = {};
+  for (const languages of perRepo) {
+    for (const [name, bytes] of Object.entries(languages)) {
+      totals[name] = (totals[name] ?? 0) + bytes;
     }
   }
-  return cells;
+  return totals;
 }
 
 /**
- * Fetch public recent commits + repo count + profile URL (no token needed).
- *
- * Bot commits are filtered out, so the fetch reaches further than the feed it
- * fills: `scanDepth` commits are read per repo to see past a run of Dependabot
- * merges, and `maxRepos` covers repos whose recent pushes are all automated
- * (they still sort first by `pushed_at`). Each repo then contributes at most
- * `perRepo` commits, so one busy repo can't fill the whole panel. Cost is
- * 2 + `maxRepos` requests per bake.
+ * Byte totals → TypeScript / Python / CSS / Other shares to 1 decimal place
+ * that sum to exactly 100.0 (largest-remainder method over tenths of a
+ * percent; ties go to the earlier segment). No bytes → `[]`, never a made-up bar.
  */
-export async function fetchPublicActivity(login, options = {}) {
-  const fetchImpl = options.fetch ?? fetch;
-  const commitLimit = options.commitLimit ?? 6;
-  const maxRepos = options.maxRepos ?? 8;
-  const perRepo = options.perRepo ?? 4;
-  const scanDepth = options.scanDepth ?? 30;
-  const base = options.baseUrl ?? "https://api.github.com";
-  const headers = { Accept: "application/vnd.github+json", "User-Agent": "testingcharlie-build" };
-  // Authenticate REST when a token is available: lifts the 60/hr unauthenticated
-  // rate limit to 5,000/hr. selectRepos still filters to public repos, so this
-  // never widens what's shown — it only makes the build resilient.
-  if (options.token) headers.Authorization = `bearer ${options.token}`;
-  const getJson = async (path) => {
-    const res = await fetchImpl(`${base}${path}`, { headers });
-    if (!res.ok) throw new Error(`GitHub REST ${path} → ${res.status}`);
-    return res.json();
-  };
+export function languageShares(totals) {
+  const buckets = [...NAMED_LANGUAGES, "Other"].map((name) => ({ name, bytes: 0 }));
+  for (const [name, bytes] of Object.entries(totals)) {
+    const index = NAMED_LANGUAGES.indexOf(name);
+    buckets[index === -1 ? buckets.length - 1 : index].bytes += bytes;
+  }
+  const total = buckets.reduce((sum, b) => sum + b.bytes, 0);
+  if (total <= 0) return [];
 
-  const [repos, user] = await Promise.all([
-    getJson(`/users/${encodeURIComponent(login)}/repos?sort=pushed&direction=desc&type=owner&per_page=20`),
-    getJson(`/users/${encodeURIComponent(login)}`),
-  ]);
-
-  // Read commits from the most-recently-pushed repos. The events endpoint no
-  // longer carries commit details, and repos-by-pushed also picks up repos that
-  // just became public without waiting for a fresh public PushEvent.
-  const selected = selectRepos(repos, maxRepos);
-  const perRepoCommits = await Promise.all(
-    selected.map((repo) =>
-      getJson(`/repos/${repo}/commits?per_page=${scanDepth}`)
-        .then((restCommits) => mapRestCommits(restCommits).slice(0, perRepo))
-        .catch(() => []),
-    ),
-  );
-
-  return {
-    commits: buildRecentCommits(perRepoCommits.flat(), commitLimit),
-    publicRepoCount: user.public_repos,
-    profileUrl: user.html_url,
-  };
+  const UNITS = 1000; // tenths of a percent
+  const exact = buckets.map((b) => (b.bytes * UNITS) / total);
+  const units = exact.map(Math.floor);
+  let left = UNITS - units.reduce((sum, u) => sum + u, 0);
+  const byRemainder = exact
+    .map((value, index) => ({ index, remainder: value - units[index] }))
+    .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+  for (const { index } of byRemainder) {
+    if (left <= 0) break;
+    units[index] += 1;
+    left -= 1;
+  }
+  return buckets.map((b, i) => ({ name: b.name, percent: units[i] / 10 }));
 }
+
+// ---------------------------------------------------------------------------
+// Network (thin)
+// ---------------------------------------------------------------------------
 
 const CONTRIBUTIONS_QUERY = `query($login: String!) {
   user(login: $login) {
     contributionsCollection {
       contributionCalendar {
         totalContributions
-        weeks { contributionDays { date contributionCount contributionLevel } }
+        weeks { contributionDays { date contributionCount } }
       }
     }
   }
 }`;
 
-/** Fetch the real contribution calendar via authenticated GraphQL (token required). */
-export async function fetchContributions(login, token, options = {}) {
+/** A tiny GitHub client over an injectable `fetch`. Every call throws on a non-2xx or GraphQL error. */
+export function createGitHubClient(options = {}) {
   const fetchImpl = options.fetch ?? fetch;
-  const weekCount = options.weekCount ?? 15;
-  const url = options.graphqlUrl ?? "https://api.github.com/graphql";
+  const base = options.baseUrl ?? "https://api.github.com";
+  const graphqlUrl = options.graphqlUrl ?? `${base}/graphql`;
+  const headers = { Accept: "application/vnd.github+json", "User-Agent": "testingcharlie-build" };
+  if (options.token) headers.Authorization = `bearer ${options.token}`;
 
-  const res = await fetchImpl(url, {
-    method: "POST",
-    headers: {
-      Authorization: `bearer ${token}`,
-      "Content-Type": "application/json",
-      "User-Agent": "testingcharlie-build",
-    },
-    body: JSON.stringify({ query: CONTRIBUTIONS_QUERY, variables: { login } }),
-  });
-  if (!res.ok) {
-    throw new Error(`GitHub GraphQL failed: ${res.status}`);
-  }
-  const body = await res.json();
-  if (body.errors) {
-    throw new Error(`GitHub GraphQL errors: ${JSON.stringify(body.errors)}`);
-  }
-  const calendar = body.data.user.contributionsCollection.contributionCalendar;
   return {
-    total: calendar.totalContributions,
-    cells: calendarCells(calendar.weeks, weekCount),
+    async rest(path) {
+      const res = await fetchImpl(`${base}${path}`, { headers });
+      if (!res.ok) throw new Error(`GitHub REST ${path} → ${res.status}`);
+      return res.json();
+    },
+    async graphql(query, variables) {
+      const res = await fetchImpl(graphqlUrl, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+      });
+      if (!res.ok) throw new Error(`GitHub GraphQL → ${res.status}`);
+      const body = await res.json();
+      if (body.errors) throw new Error(`GitHub GraphQL errors: ${JSON.stringify(body.errors)}`);
+      return body.data;
+    },
   };
 }
 
-/** Serialise baked activity into the TypeScript module src/seed.ts imports. */
+/**
+ * Fetch everything the page shows. All-or-nothing: any failed request rejects,
+ * so the caller keeps the committed file rather than bake a partial picture.
+ * Without a token the calendar is skipped (GraphQL needs auth) and comes back empty.
+ */
+export async function fetchActivity(login, options) {
+  const { repos, now, token } = options;
+  const client = createGitHubClient(options);
+  const user = encodeURIComponent(login);
+  const since = monthsBefore(now, LANGUAGE_WINDOW_MONTHS);
+
+  const [profile, perRepo, languageRepos, calendar] = await Promise.all([
+    client.rest(`/users/${user}`),
+    Promise.all(
+      repos.map((repo) =>
+        client
+          .rest(`/repos/${user}/${encodeURIComponent(repo)}/commits?per_page=${COMMITS_PER_REPO}`)
+          .then((rest) => toRepoCommits(repo, rest)),
+      ),
+    ),
+    client.rest(`/users/${user}/repos?sort=pushed&per_page=${LANGUAGE_REPO_PAGE}`),
+    token
+      ? client
+          .graphql(CONTRIBUTIONS_QUERY, { login })
+          .then((data) => data.user.contributionsCollection.contributionCalendar)
+      : Promise.resolve({ totalContributions: 0, weeks: [] }),
+  ]);
+
+  const languages = await Promise.all(
+    selectLanguageRepos(languageRepos, since).map((fullName) => client.rest(`/repos/${fullName}/languages`)),
+  );
+
+  return {
+    activityRepos: [...repos],
+    repoCommits: mergeRepoCommits(perRepo),
+    contributionWeeks: toContributionWeeks(calendar.weeks),
+    contributionTotal: calendar.totalContributions,
+    publicRepoCount: profile.public_repos,
+    profileUrl: profile.html_url,
+    languageShares: languageShares(sumLanguageBytes(languages)),
+    languageSince: since,
+    generatedAt: now.toISOString(),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Fallback decision + output
+// ---------------------------------------------------------------------------
+
+/** True when a committed generated module already holds a real (token-populated) calendar. */
+export function committedHasCalendar(source) {
+  return /contributionWeeks: ContributionWeek\[\] = \[\s*\n/.test(source ?? "");
+}
+
+/**
+ * Decide what the bake does. Never throws:
+ *   - no token but a real calendar is committed → keep it (don't trade a real
+ *     calendar for an empty one just to refresh commits);
+ *   - the fetch fails for any reason → keep the committed file;
+ *   - otherwise → write the freshly fetched data.
+ * Returns `{ action: "keep", reason }` or `{ action: "write", data }`.
+ */
+export async function planBake({ token, committedSource, fetchData }) {
+  if (!token && committedHasCalendar(committedSource)) {
+    return { action: "keep", reason: "no GitHub token and a real calendar is already committed" };
+  }
+  try {
+    return { action: "write", data: await fetchData(token) };
+  } catch (error) {
+    return { action: "keep", reason: `GitHub fetch failed (${error instanceof Error ? error.message : error})` };
+  }
+}
+
+const rows = (items) => (items.length ? `\n${items.map((item) => `  ${JSON.stringify(item)},`).join("\n")}\n` : "");
+
+/** Serialise baked activity into the TypeScript module the page imports. */
 export function renderManifest(data) {
-  const commits = data.commits.map((c) => `  ${JSON.stringify(c)},`).join("\n");
-  const cells = data.contributionCells.map((c) => `  ${JSON.stringify(c)},`).join("\n");
-
   return `// @generated by scripts/build-github-activity.mjs — do not edit by hand.
-// Real GitHub activity, baked at build time. Public data (commits, repos) needs
-// no token; the contribution calendar is populated only when GH_CONTRIB_TOKEN is
-// set at build (0 / empty otherwise, so the panel shows repos, never a fake grid).
-import type { Commit, ContributionCell } from "./types.js";
+// Real GitHub activity, baked at build time and refreshed by the nightly
+// rebuild. The calendar needs a token (GITHUB_TOKEN or GH_CONTRIB_TOKEN); it is
+// empty without one, never invented. A failed fetch keeps the last committed file.
+import type { ContributionWeek, LanguageShare, RepoCommit } from "./github/activity-types.js";
 
-/** Recent commits read from the repos most recently pushed to, newest first. */
-export const recentCommits: Commit[] = [${data.commits.length ? `\n${commits}\n` : ""}];
+/** The curated repo filter, in display order (the UI adds "All repos" first). */
+export const activityRepos: string[] = ${JSON.stringify(data.activityRepos)};
+
+/** Human commits from the filter repos (≤${COMMITS_PER_REPO} each), merged newest first. */
+export const repoCommits: RepoCommit[] = [${rows(data.repoCommits)}];
+
+/** The last year's contribution calendar: one Sunday-first column per week. */
+export const contributionWeeks: ContributionWeek[] = [${rows(data.contributionWeeks)}];
+
+/** Contributions in the last year (0 without a build token). */
+export const contributionTotal = ${data.contributionTotal};
 
 /** Public repository count. */
 export const publicRepoCount = ${data.publicRepoCount};
@@ -252,13 +344,13 @@ export const publicRepoCount = ${data.publicRepoCount};
 /** Canonical GitHub profile URL. */
 export const profileUrl = ${JSON.stringify(data.profileUrl)};
 
-/** Real contributions in the last 12 months (0 until a build token is set). */
-export const contributionTotal = ${data.contributionTotal};
+/** Share of code across public, non-fork repos pushed since \`languageSince\` (sums to 100; empty if none). */
+export const languageShares: LanguageShare[] = [${rows(data.languageShares)}];
 
-/** Last ~15 weeks of real daily heat cells (empty until a build token is set). */
-export const contributionCells: ContributionCell[] = [${data.contributionCells.length ? `\n${cells}\n` : ""}];
+/** Cutoff for the language bar (\`YYYY-MM-DD\`, 6 months before the bake). */
+export const languageSince = ${JSON.stringify(data.languageSince)};
 
-/** When this data was baked (ISO), for provenance. */
+/** When this data was baked (ISO). */
 export const generatedAt = ${JSON.stringify(data.generatedAt)};
 `;
 }

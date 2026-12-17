@@ -86,4 +86,7 @@ jobs:
         with:
           name: lighthouse-reports
           path: .lighthouseci/
+          # upload-artifact v4+ skips dot-directories unless told otherwise,
+          # which silently dropped every report.
+          include-hidden-files: true
           retention-days: 14

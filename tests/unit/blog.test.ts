@@ -9,6 +9,7 @@ import {
   computeReadingTime,
   deriveSlug,
   escapeHtml,
+  focusableCodeBlocks,
   formatDate,
   parseFrontmatter,
   renderBlogIndex,
@@ -86,6 +87,18 @@ describe("escapeHtml", () => {
   });
 });
 
+describe("focusableCodeBlocks", () => {
+  it("makes every code block a tab stop, so a sideways-scrolling block is keyboard-reachable", () => {
+    expect(focusableCodeBlocks("<pre><code>a</code></pre><p>x</p><pre><code>b</code></pre>")).toBe(
+      '<pre tabindex="0"><code>a</code></pre><p>x</p><pre tabindex="0"><code>b</code></pre>',
+    );
+  });
+
+  it("leaves other markup alone", () => {
+    expect(focusableCodeBlocks("<p>pre</p><code>x</code>")).toBe("<p>pre</p><code>x</code>");
+  });
+});
+
 describe("renderPostPage", () => {
   const html = renderPostPage(samplePost());
 
@@ -100,7 +113,8 @@ describe("renderPostPage", () => {
   });
 
   it("carries exactly one inline script and no CSP-blocked inline hooks", () => {
-    expect(html.match(/<script/g)).toHaveLength(1);
+    expect(html.match(/<script>/gi)).toHaveLength(1);
+    expect(html.match(/<script/gi)).toHaveLength(2); // + the same-origin header module
     expect(html).toContain(`<script>${THEME_BOOT_SCRIPT}</script>`);
     expect(html).not.toMatch(/\sstyle=/);
     expect(html).not.toMatch(/\son[a-z]+=/i);
@@ -118,31 +132,42 @@ describe("renderBlogIndex", () => {
 
 describe("blog SEO + self-hosted fonts (build-supplied site context)", () => {
   const site = {
-    siteUrl: "https://www.testingcharlie.co.uk",
-    siteName: "testingcharlie.co.uk",
+    siteUrl: "https://charliecrane.dev",
+    siteName: "Charlie Crane",
     image: { path: "/og.png", alt: "Share card", width: 1200, height: 630, type: "image/png" },
     locale: "en_GB",
   };
 
   it("adds a canonical link and article Open Graph tags to a post", () => {
     const html = renderPostPage(samplePost(), site);
-    expect(html).toContain('<link rel="canonical" href="https://www.testingcharlie.co.uk/blog/flaky-tests" />');
+    expect(html).toContain('<link rel="canonical" href="https://charliecrane.dev/blog/flaky-tests" />');
     expect(html).toContain('<meta property="og:type" content="article" />');
-    expect(html).toContain('<meta property="og:image" content="https://www.testingcharlie.co.uk/og.png" />');
-    // Still exactly one inline script — blog pages carry no JSON-LD.
-    expect(html.match(/<script/g)).toHaveLength(1);
+    expect(html).toContain('<meta property="og:image" content="https://charliecrane.dev/og.png" />');
+    // Still exactly one inline script (blog pages carry no JSON-LD); the
+    // only other script is the same-origin header module.
+    expect(html.match(/<script>/gi)).toHaveLength(1);
+    expect(html.match(/<script /gi)).toEqual(["<script "]);
+    expect(html).toContain('<script type="module" src="/dist/blog-main.js"></script>');
+  });
+
+  it("mounts the shared header and keeps a single theme-color", () => {
+    const html = renderPostPage(samplePost(), site);
+    expect(html).toContain('<div class="site-header-mount" id="site-header"></div>');
+    expect(html).toContain('<a class="skip-link" href="#content">');
+    expect(html.match(/<meta name="theme-color"/g)).toHaveLength(1);
+    expect(html).toContain('href="/styles/header.css"');
   });
 
   it("marks the blog index as a website with its own canonical", () => {
     const html = renderBlogIndex([samplePost()], site);
-    expect(html).toContain('<link rel="canonical" href="https://www.testingcharlie.co.uk/blog" />');
+    expect(html).toContain('<link rel="canonical" href="https://charliecrane.dev/blog" />');
     expect(html).toContain('<meta property="og:type" content="website" />');
   });
 
   it("self-hosts fonts and links no third-party font origin", () => {
     const html = renderPostPage(samplePost(), site);
     expect(html).toContain('href="/styles/fonts.css"');
-    expect(html).toContain('rel="preload" href="/fonts/space-grotesk.woff2"');
+    expect(html).toContain('rel="preload" href="/fonts/geist.woff2"');
     expect(html).not.toContain("fonts.googleapis.com");
     expect(html).not.toContain("fonts.gstatic.com");
   });

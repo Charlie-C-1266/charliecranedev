@@ -1,31 +1,26 @@
 /*
- * Self-hosted web fonts.
+ * Self-hosted web fonts: Geist and Geist Mono (SIL Open Font License 1.1, see
+ * /fonts/OFL.txt), taken from the `geist` npm package's variable woff2 files.
  *
- * Space Grotesk and JetBrains Mono are served from the same origin (the .woff2
- * files live in static/fonts/ and ship to public/fonts/). This keeps the site
- * on a strict, same-origin CSP — no Google Fonts CDN holes, no third-party
- * round-trip, no privacy dependency.
- *
- * Both are variable fonts: one .woff2 per family carries the whole weight axis,
- * so a single @font-face with a `font-weight` range covers every weight the
- * design uses (Space Grotesk 400/500/700, JetBrains Mono 400/500). Both are
- * licensed under the SIL Open Font License 1.1, which permits redistribution.
- * `font-display: swap` shows the fallback stack (see --font-display / --font-mono
- * in tokens.css) until the face loads.
+ * They're served from the same origin, so the CSP stays `font-src 'self'`.
+ * One variable file per family carries the whole weight axis, so a single
+ * @font-face with a weight range covers Geist 400/500/600 and Geist Mono
+ * 400/500. `font-display: swap` shows the fallback stack (--font-sans and
+ * --font-mono in tokens.css) until the face loads.
  */
 
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Geist";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/space-grotesk.woff2") format("woff2");
+  src: url("/fonts/geist.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
+  font-family: "Geist Mono";
   font-style: normal;
-  font-weight: 400 500;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  src: url("/fonts/geist-mono.woff2") format("woff2");
 }

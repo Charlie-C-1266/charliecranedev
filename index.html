@@ -12,8 +12,8 @@
     <meta name="description" content="__SEO_DESCRIPTION__" />
     __SOCIAL_META__
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f2ec" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181a1b" />
+    <!-- One theme-color, set to --bg by the boot script below and the ThemeController. -->
+    <meta name="theme-color" content="#F7F3E8" />
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -22,46 +22,60 @@
     <link rel="manifest" href="/site.webmanifest" />
 
     <!--
-      Self-hosted fonts (styles/fonts.css) — no third-party origin, so the CSP
-      stays same-origin (see vercel.json). Preload the two faces used above the
-      fold to keep first paint fast without the old Google Fonts round-trip.
+      Self-hosted fonts (styles/fonts.css): Geist and Geist Mono, served
+      same-origin so the CSP stays strict (see vercel.json). Both faces are
+      used above the fold (the headline and the wordmark), so both are preloaded.
     -->
-    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/fonts.css" />
     <link rel="stylesheet" href="styles/tokens.css" />
-    <link rel="stylesheet" href="styles/style.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/header.css" />
+    <link rel="stylesheet" href="styles/sections.css" />
+    <link rel="stylesheet" href="styles/tools.css" />
+    <link rel="stylesheet" href="styles/activity.css" />
+    <link rel="stylesheet" href="styles/writing.css" />
+    <link rel="stylesheet" href="styles/footer.css" />
 
     __JSON_LD__
 
     <!--
-      Apply the saved (or preferred) theme before first paint to avoid a flash.
-      The typed ThemeController takes over once dist/main.js loads. This inline
-      script is the single source of the boot code (scripts/blog.mjs reuses it
-      verbatim and vercel.json pins its hash), so it can't import a module — the
-      "tc-theme" key below must equal THEME_STORAGE_KEY in src/theme.ts, which a
-      unit test (tests/unit/csp.test.ts) now enforces so the two can't drift.
+      Apply the saved (or preferred) theme before first paint, so there's no
+      flash, and match the theme-color meta to it. The typed ThemeController
+      takes over once dist/main.js loads. This inline script is the single
+      source of the boot code (scripts/blog.mjs reuses it verbatim and
+      vercel.json pins its sha256), so it can't import a module: the "theme"
+      key must equal THEME_STORAGE_KEY in src/theme.ts, which
+      tests/unit/csp.test.ts enforces. A choice saved under the old "tc-theme"
+      key is migrated to "theme".
     -->
     <script>
       (function () {
+        var theme = null;
         try {
-          var stored = localStorage.getItem("tc-theme");
-          if (stored !== "light" && stored !== "dark") {
-            stored =
-              window.matchMedia &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches
-                ? "dark"
-                : "light";
+          var s = localStorage;
+          theme = s.getItem("theme");
+          if (theme !== "light" && theme !== "dark") {
+            theme = s.getItem("tc-theme");
+            if (theme === "light" || theme === "dark") s.setItem("theme", theme);
           }
-          document.documentElement.setAttribute("data-theme", stored);
-        } catch (e) {
-          document.documentElement.setAttribute("data-theme", "light");
+          s.removeItem("tc-theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
         }
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#111110" : "#F7F3E8");
       })();
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#intro">Skip to content</a>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div id="app"></div>
     <noscript>
       <p class="noscript-note">

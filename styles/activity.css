@@ -1,0 +1,224 @@
+/*
+ * Activity (`~/activity`, brief §4): the headline and status line, the
+ * contribution calendar, the repo filter and the commit list.
+ *
+ * Markup (src/sections/activity.ts and friends):
+ *   p.activity__live > span.activity__dot                     (label column)
+ *   div.activity__head > p.activity__headline + p.activity__status
+ *   div.cal-wrap > div.cal-scroll > div.cal[role=img] > span.cal__day--l<n> | --pad
+ *                > div.cal-legend
+ *   div.repo-filter > button.repo-filter__chip[aria-pressed]
+ *   ul.commit-list > li > a.commit > .commit__sha + .commit__msg + .commit__meta
+ *   a.activity__all
+ */
+
+/* ------------------------------------------------------------ label col -- */
+
+.activity__live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------------------ head -- */
+
+.activity__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+}
+
+.activity__headline {
+  color: var(--body);
+  font-size: var(--text-lead);
+}
+
+.activity__headline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.activity__status {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+/* -------------------------------------------------------------- calendar -- */
+
+.cal-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  /* Room for the 1px hover outline on the edge squares. */
+  padding: 2px;
+  margin: -2px;
+}
+
+.cal {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-columns: 11px;
+  gap: 3px;
+  width: max-content;
+}
+
+.cal__day {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--cell);
+}
+
+.cal__day--l1 {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.cal__day--l2 {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.cal__day--l3 {
+  background: color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+.cal__day--l4 {
+  background: var(--accent);
+}
+
+.cal__day--pad {
+  background: transparent;
+}
+
+.cal [data-date]:hover,
+.cal [data-date]:focus {
+  outline: 1px solid var(--ink);
+  outline-offset: 0;
+  border-radius: 2px;
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+}
+
+.cal-legend__swatches {
+  display: inline-flex;
+  gap: 3px;
+}
+
+/* ------------------------------------------------------------ repo filter -- */
+
+.repo-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.repo-filter__chip {
+  min-height: var(--target);
+  padding: 0 16px;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--body2);
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+
+.repo-filter__chip:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.repo-filter__chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ----------------------------------------------------------- commit list -- */
+
+.commit-list {
+  margin-top: 16px;
+}
+
+.commit {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+  min-height: var(--target);
+  padding: 10px 0;
+}
+
+.commit__sha {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.commit__msg {
+  overflow: hidden;
+  color: var(--body);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit:hover .commit__msg,
+.commit:focus-visible .commit__msg {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.commit__meta {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.activity__all {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.activity__all:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  /* The meta drops under the message, beside the SHA's column. */
+  .commit {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .commit__meta {
+    grid-column: 2;
+  }
+}

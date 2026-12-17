@@ -5,13 +5,27 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "testingcharlie.co.uk" }],
+      "destination": "https://charliecrane.dev/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.testingcharlie.co.uk" }],
+      "destination": "https://charliecrane.dev/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-EcJmaPBaebdSyeWGohijbCnd4ukcvhyoxonzCSKtqvY='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-tsar8bDMUh2GpoDcsDiYAjFO5SvQq5QlfcSngXWhujA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },

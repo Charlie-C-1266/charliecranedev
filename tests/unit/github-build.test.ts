@@ -2,13 +2,17 @@ import { describe, expect, it } from "vitest";
 // Pure helpers of the build-time GitHub activity engine (plain ESM, run by Node
 // in the build pipeline, never shipped to the browser).
 import {
-  buildRecentCommits,
-  calendarCells,
-  fetchPublicActivity,
+  COMMITS_PER_REPO,
+  contributionLevel,
   isAutomatedCommit,
-  levelFromContribution,
+  languageShares,
   mapRestCommits,
-  selectRepos,
+  mergeRepoCommits,
+  monthsBefore,
+  selectLanguageRepos,
+  sumLanguageBytes,
+  toContributionWeeks,
+  toRepoCommits,
 } from "../../scripts/github.mjs";
 
 type RestAuthor = { login?: string; type?: string } | null;
@@ -27,19 +31,6 @@ function restCommit(sha: string, message: string, date: string, author: RestAuth
 const DATE = "2026-10-15T20:21:51Z";
 const OWNER: RestAuthor = { login: "Charlie-C-1266", type: "User" };
 const DEPENDABOT: RestAuthor = { login: "dependabot[bot]", type: "Bot" };
-
-describe("selectRepos", () => {
-  it("keeps own, non-fork, non-archived repos in order, capped", () => {
-    const repos = [
-      { full_name: "a/one", fork: false, archived: false },
-      { full_name: "a/afork", fork: true, archived: false },
-      { full_name: "a/arch", fork: false, archived: true },
-      { full_name: "a/two", fork: false, archived: false },
-      { full_name: "a/three", fork: false, archived: false },
-    ];
-    expect(selectRepos(repos, 2)).toEqual(["a/one", "a/two"]);
-  });
-});
 
 describe("mapRestCommits", () => {
   const rest = [
@@ -143,202 +134,222 @@ describe("isAutomatedCommit", () => {
   });
 });
 
-describe("buildRecentCommits", () => {
-  const records = [
-    { sha: "bbbbbb22", message: "older", dateIso: "2026-07-10T00:00:00Z", url: "u2" },
-    { sha: "aaaaaa11", message: "newer", dateIso: "2026-07-16T00:00:00Z", url: "u1" },
-    { sha: "aaaaaa11", message: "dupe", dateIso: "2026-07-16T00:00:00Z", url: "u1" }, // same SHA
-  ];
+describe("toRepoCommits", () => {
+  const SHA = "0123456789abcdef0123456789abcdef01234567";
 
-  it("sorts newest-first, de-dupes by SHA, caps, and shortens the hash", () => {
-    const commits = buildRecentCommits(records, 5);
-    expect(commits.map((c: { message: string }) => c.message)).toEqual(["newer", "older"]);
-    expect(commits[0]).toMatchObject({ hash: "aaaaaa", dateIso: "2026-07-16T00:00:00Z", url: "u1" });
-  });
-
-  it("bakes the raw timestamp, never a pre-formatted age", () => {
-    for (const commit of buildRecentCommits(records, 5)) {
-      expect(commit).not.toHaveProperty("relativeTime");
-      expect(commit.dateIso).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    }
-  });
-
-  it("respects the limit", () => {
-    expect(buildRecentCommits(records, 1)).toHaveLength(1);
-  });
-});
-
-describe("levelFromContribution", () => {
-  it("maps the GraphQL enum to 0–4", () => {
-    expect(levelFromContribution("NONE")).toBe(0);
-    expect(levelFromContribution("FIRST_QUARTILE")).toBe(1);
-    expect(levelFromContribution("FOURTH_QUARTILE")).toBe(4);
-    expect(levelFromContribution("UNKNOWN")).toBe(0);
-  });
-});
-
-describe("calendarCells", () => {
-  it("flattens the last N weeks into dated heat cells", () => {
-    const weeks = [
-      { contributionDays: [{ date: "2026-01-01", contributionCount: 0, contributionLevel: "NONE" }] },
-      { contributionDays: [{ date: "2026-07-01", contributionCount: 7, contributionLevel: "THIRD_QUARTILE" }] },
-    ];
-    const cells = calendarCells(weeks, 1); // keep only the last week
-    expect(cells).toEqual([{ level: 3, count: 7, date: "2026-07-01" }]);
-  });
-});
-
-describe("fetchPublicActivity", () => {
-  const now = new Date("2026-07-17T12:00:00Z");
-  const baseUrl = "https://api.test";
-
-  // A private repo sits between two public ones to prove it never reaches the
-  // /commits stage — the security guarantee an authenticated build depends on.
-  const repos = [
-    { full_name: "me/public-new", fork: false, archived: false, private: false },
-    { full_name: "me/secret", fork: false, archived: false, private: true },
-    { full_name: "me/public-old", fork: false, archived: false, private: false },
-  ];
-  const user = { login: "me", html_url: "https://github.com/me", public_repos: 12, name: "Me" };
-  const commitsByRepo: Record<string, unknown[]> = {
-    "me/public-new": [
-      {
-        sha: "newsha0001",
-        html_url: "https://github.com/me/public-new/commit/newsha0001",
-        parents: [{}],
-        commit: { message: "newer\n\nbody", author: { date: "2026-07-16T00:00:00Z" } },
-      },
-    ],
-    "me/public-old": [
-      {
-        sha: "oldsha0002",
-        html_url: "https://github.com/me/public-old/commit/oldsha0002",
-        parents: [{}],
-        commit: { message: "older", author: { date: "2026-07-10T00:00:00Z" } },
-      },
-    ],
-  };
-
-  type Fixtures = { repos: unknown[]; commitsByRepo: Record<string, unknown[]> };
-
-  /** A fetch that records every request's URL + headers and serves fixtures by path. */
-  function recordingFetch(fixtures: Fixtures = { repos, commitsByRepo }): {
-    fetchImpl: typeof fetch;
-    calls: { url: string; headers: Record<string, string> }[];
-  } {
-    const calls: { url: string; headers: Record<string, string> }[] = [];
-    const fetchImpl = (async (url: string, init: { headers?: Record<string, string> } = {}) => {
-      calls.push({ url, headers: init.headers ?? {} });
-      const repo = url.match(/\/repos\/([^/]+\/[^/]+)\/commits/)?.[1] ?? "";
-      const body = url.includes("/commits")
-        ? (fixtures.commitsByRepo[repo] ?? [])
-        : url.includes("/repos?")
-          ? fixtures.repos
-          : user;
-      return { ok: true, status: 200, json: async () => body };
-    }) as unknown as typeof fetch;
-    return { fetchImpl, calls };
-  }
-
-  /** A public, own, active repo as the repos endpoint lists it. */
-  const publicRepo = (full_name: string) => ({ full_name, fork: false, archived: false, private: false });
-  /** `count` Dependabot commits, all newer than any human work in the fixtures. */
-  const bumps = (repo: string, count: number) =>
-    Array.from({ length: count }, (_, i) =>
-      restCommit(`${repo}-bump${i}`, `build(deps): Bump dep${i}`, `2026-10-18T0${i}:00:00Z`, DEPENDABOT),
-    );
-  const messages = (commits: { message: string }[]) => commits.map((c) => c.message);
-
-  it("reads past a run of bot commits and caps how many commits one repo contributes", async () => {
-    const { fetchImpl, calls } = recordingFetch({
-      // Pushed order: bot-only repo first, then a repo whose newest 8 commits are bumps.
-      repos: [publicRepo("me/stats"), publicRepo("me/site"), publicRepo("me/app")],
-      commitsByRepo: {
-        "me/stats": [restCommit("gen1", "Update generated files", "2026-10-19T03:00:00Z", null, "stats[bot]@x.io")],
-        "me/site": [
-          ...bumps("site", 8),
-          restCommit("site-h1", "site: real work", "2026-10-09T00:00:00Z", OWNER),
-          restCommit("site-h2", "site: older work", "2026-10-08T00:00:00Z", OWNER),
-        ],
-        "me/app": Array.from({ length: 6 }, (_, i) =>
-          restCommit(`app-h${i}`, `app: change ${i}`, `2026-10-1${5 - i}T00:00:00Z`, OWNER),
-        ),
-      },
+  it("keeps the full SHA, derives the 6-char short form and tags the repo", () => {
+    const [commit] = toRepoCommits("PiLedger", [restCommit(SHA, "Fix it\n\nbody", DATE, OWNER)]);
+    expect(commit).toEqual({
+      repo: "PiLedger",
+      sha: SHA,
+      shortSha: "012345",
+      message: "Fix it",
+      dateIso: DATE,
+      url: `https://github.com/a/r/commit/${SHA}`,
     });
-    const result = await fetchPublicActivity("me", { fetch: fetchImpl, baseUrl, now });
+  });
 
-    // Each repo is read deep enough to see past the run of bumps.
-    expect(calls.filter((c) => c.url.includes("/commits")).every((c) => c.url.includes("per_page=30"))).toBe(true);
-    // Six human commits: me/app's six are capped at four, and me/site's work behind the bumps fills the rest.
-    expect(messages(result.commits)).toEqual([
-      "app: change 0",
-      "app: change 1",
-      "app: change 2",
-      "app: change 3",
-      "site: real work",
-      "site: older work",
+  it("skips bot commits and sorts newest first", () => {
+    const commits = toRepoCommits("site", [
+      restCommit("old", "older", "2026-10-01T00:00:00Z", OWNER),
+      restCommit("bot", "bump", "2026-10-03T00:00:00Z", DEPENDABOT),
+      restCommit("new", "newer", "2026-10-02T00:00:00Z", OWNER),
+    ]);
+    expect(commits.map((c: { sha: string }) => c.sha)).toEqual(["new", "old"]);
+  });
+
+  it("drops commits with no date", () => {
+    const undated = { sha: "nodate", html_url: "u", parents: [{}], author: OWNER, commit: { message: "x" } };
+    expect(toRepoCommits("site", [undated])).toEqual([]);
+  });
+
+  it(`caps each repo at ${COMMITS_PER_REPO} commits, keeping the newest`, () => {
+    const many = Array.from({ length: 14 }, (_, i) =>
+      restCommit(
+        `c${String(i).padStart(2, "0")}`,
+        `change ${i}`,
+        `2026-10-${String(i + 1).padStart(2, "0")}T00:00:00Z`,
+        OWNER,
+      ),
+    );
+    const commits = toRepoCommits("site", many);
+    expect(commits).toHaveLength(10);
+    expect(commits[0]?.sha).toBe("c13");
+    expect(commits[9]?.sha).toBe("c04");
+    expect(toRepoCommits("site", many, 3)).toHaveLength(3);
+  });
+});
+
+describe("mergeRepoCommits", () => {
+  const commit = (repo: string, sha: string, dateIso: string) => ({
+    repo,
+    sha,
+    shortSha: sha.slice(0, 6),
+    message: sha,
+    dateIso,
+    url: sha,
+  });
+
+  it("merges repos into one newest-first list and de-duplicates by SHA", () => {
+    const merged = mergeRepoCommits([
+      [commit("a", "a2", "2026-10-05T00:00:00Z"), commit("a", "a1", "2026-10-01T00:00:00Z")],
+      [commit("b", "b1", "2026-10-03T00:00:00Z"), commit("b", "a2", "2026-10-05T00:00:00Z")],
+      [],
+    ]);
+    expect(merged.map((c: { sha: string }) => c.sha)).toEqual(["a2", "b1", "a1"]);
+  });
+
+  it("keeps every repo's commits so a filter can show its full list", () => {
+    const perRepo = ["a", "b"].map((repo) =>
+      Array.from({ length: 10 }, (_, i) => commit(repo, `${repo}${i}`, `2026-10-${String(i + 10)}T00:00:00Z`)),
+    );
+    const merged = mergeRepoCommits(perRepo);
+    expect(merged).toHaveLength(20);
+    expect(merged.filter((c: { repo: string }) => c.repo === "b")).toHaveLength(10);
+  });
+});
+
+describe("contributionLevel", () => {
+  it.each([
+    [0, 0],
+    [1, 1],
+    [3, 1],
+    [4, 2],
+    [9, 2],
+    [10, 3],
+    [19, 3],
+    [20, 4],
+    [250, 4],
+  ])("maps %i contributions to level %i", (count, level) => {
+    expect(contributionLevel(count)).toBe(level);
+  });
+});
+
+describe("toContributionWeeks", () => {
+  const graphqlWeeks = [
+    // A partial first week (the calendar starts mid-week).
+    {
+      contributionDays: [
+        { date: "2025-12-19", contributionCount: 2 },
+        { date: "2025-12-20", contributionCount: 0 },
+      ],
+    },
+    {
+      contributionDays: Array.from({ length: 7 }, (_, i) => ({
+        date: `2025-12-${21 + i}`,
+        contributionCount: i * 4,
+      })),
+    },
+  ];
+
+  it("keeps the Sunday-first week structure with count-derived levels", () => {
+    const weeks = toContributionWeeks(graphqlWeeks);
+    expect(weeks).toHaveLength(2);
+    expect(weeks[0]).toEqual([
+      { date: "2025-12-19", count: 2, level: 1 },
+      { date: "2025-12-20", count: 0, level: 0 },
+    ]);
+    expect(weeks[1].map((d: { level: number }) => d.level)).toEqual([0, 2, 2, 3, 3, 4, 4]);
+    expect(weeks[1][0].date).toBe("2025-12-21");
+  });
+});
+
+describe("monthsBefore", () => {
+  it("steps back calendar months in UTC", () => {
+    expect(monthsBefore(new Date("2026-12-17T06:17:00Z"), 6)).toBe("2026-06-17");
+    expect(monthsBefore(new Date("2026-03-15T00:00:00Z"), 6)).toBe("2025-09-15");
+  });
+});
+
+describe("selectLanguageRepos", () => {
+  const repo = (full_name: string, pushed_at: string, extra: Record<string, unknown> = {}) => ({
+    full_name,
+    pushed_at,
+    fork: false,
+    archived: false,
+    private: false,
+    ...extra,
+  });
+
+  it("keeps own, public, non-fork, non-archived repos pushed on or after the cutoff", () => {
+    const repos = [
+      repo("me/fresh", "2026-12-01T00:00:00Z"),
+      repo("me/edge", "2026-06-17T00:00:01Z"),
+      repo("me/stale", "2026-06-16T23:59:59Z"),
+      repo("me/fork", "2026-12-01T00:00:00Z", { fork: true }),
+      repo("me/archived", "2026-12-01T00:00:00Z", { archived: true }),
+      repo("me/secret", "2026-12-01T00:00:00Z", { private: true }),
+      { full_name: "me/never-pushed", fork: false, archived: false, private: false, pushed_at: null },
+    ];
+    expect(selectLanguageRepos(repos, "2026-06-17")).toEqual(["me/fresh", "me/edge"]);
+  });
+});
+
+describe("sumLanguageBytes", () => {
+  it("adds bytes per language across repos", () => {
+    expect(sumLanguageBytes([{ TypeScript: 10, CSS: 2 }, { TypeScript: 5, Python: 7 }, {}])).toEqual({
+      TypeScript: 15,
+      CSS: 2,
+      Python: 7,
+    });
+  });
+
+  it("is empty for no repos", () => {
+    expect(sumLanguageBytes([])).toEqual({});
+  });
+});
+
+describe("languageShares", () => {
+  const total = (shares: { percent: number }[]) => Math.round(shares.reduce((sum, s) => sum + s.percent * 10, 0));
+
+  it("returns no bar for empty input or zero bytes", () => {
+    expect(languageShares({})).toEqual([]);
+    expect(languageShares({ TypeScript: 0 })).toEqual([]);
+  });
+
+  it("gives a single language 100%", () => {
+    expect(languageShares({ Python: 1234 })).toEqual([
+      { name: "TypeScript", percent: 0 },
+      { name: "Python", percent: 100 },
+      { name: "CSS", percent: 0 },
+      { name: "Other", percent: 0 },
     ]);
   });
 
-  it("scans past bot-only repos crowding the top of the pushed order", async () => {
-    const botRepos = ["me/b1", "me/b2", "me/b3", "me/b4"];
-    const { fetchImpl } = recordingFetch({
-      repos: [...botRepos.map(publicRepo), publicRepo("me/real")],
-      commitsByRepo: {
-        ...Object.fromEntries(botRepos.map((repo) => [repo, bumps(repo, 3)])),
-        "me/real": [restCommit("real1", "The work that matters", "2026-09-01T00:00:00Z", OWNER)],
-      },
-    });
-    const result = await fetchPublicActivity("me", { fetch: fetchImpl, baseUrl, now });
-
-    expect(messages(result.commits)).toEqual(["The work that matters"]);
+  it("groups every other language into Other, in a fixed order", () => {
+    const shares = languageShares({ Shell: 100, HTML: 300, TypeScript: 400, Dockerfile: 200 });
+    expect(shares).toEqual([
+      { name: "TypeScript", percent: 40 },
+      { name: "Python", percent: 0 },
+      { name: "CSS", percent: 0 },
+      { name: "Other", percent: 60 },
+    ]);
   });
 
-  it("bakes no bot commits even when they are all that's recent", async () => {
-    const { fetchImpl } = recordingFetch({
-      repos: [publicRepo("me/site")],
-      commitsByRepo: { "me/site": bumps("site", 5) },
-    });
-    const result = await fetchPublicActivity("me", { fetch: fetchImpl, baseUrl, now });
-
-    // An honest empty feed, never a changelog of dependency bumps.
-    expect(result.commits).toEqual([]);
+  it("hands the leftover tenths to the largest remainders so thirds sum to 100.0", () => {
+    // Each is 33.333…%; one tenth is left over and goes to the first on a tie.
+    const shares = languageShares({ TypeScript: 1, Python: 1, CSS: 1 });
+    expect(shares.map((s: { percent: number }) => s.percent)).toEqual([33.4, 33.3, 33.3, 0]);
+    expect(total(shares)).toBe(1000);
   });
 
-  it("authenticates every REST call and returns real public activity when a token is set", async () => {
-    const { fetchImpl, calls } = recordingFetch();
-    const result = await fetchPublicActivity("me", { fetch: fetchImpl, baseUrl, now, token: "secret-pat" });
-
-    // Every request carries the bearer token (lifts the 60/hr anonymous limit).
-    expect(calls.length).toBeGreaterThan(0);
-    for (const call of calls) {
-      expect(call.headers.Authorization).toBe("bearer secret-pat");
-    }
-    // Repos are picked from the pushed-sorted repos endpoint (not the events feed).
-    expect(calls[0]?.url).toContain("/users/me/repos?sort=pushed");
-    // Commits come back merged + newest-first, from the public repos only.
-    expect(result.commits.map((c: { message: string }) => c.message)).toEqual(["newer", "older"]);
-    expect(result.publicRepoCount).toBe(12);
-    expect(result.profileUrl).toBe("https://github.com/me");
+  it("rounds up the largest remainder rather than the largest share", () => {
+    // Exact: 66.66…, 16.68…, 16.64…, 0 → floors 66.6/16.6/16.6 = 99.8; the two biggest remainders win.
+    const shares = languageShares({ TypeScript: 66_666, Python: 16_683, CSS: 16_651 });
+    expect(shares.map((s: { percent: number }) => s.percent)).toEqual([66.7, 16.7, 16.6, 0]);
+    expect(total(shares)).toBe(1000);
   });
 
-  it("never fetches commits from a private repo, even on an authenticated build", async () => {
-    const { fetchImpl, calls } = recordingFetch();
-    await fetchPublicActivity("me", { fetch: fetchImpl, baseUrl, now, token: "secret-pat" });
-
-    // selectRepos drops the private repo, so its /commits endpoint is never hit.
-    expect(calls.some((c) => c.url.includes("me/secret"))).toBe(false);
-    expect(calls.some((c) => c.url.includes("me/public-new/commits"))).toBe(true);
-    expect(calls.some((c) => c.url.includes("me/public-old/commits"))).toBe(true);
-  });
-
-  it("sends no Authorization header when no token is provided", async () => {
-    const { fetchImpl, calls } = recordingFetch();
-    await fetchPublicActivity("me", { fetch: fetchImpl, baseUrl, now });
-
-    expect(calls.length).toBeGreaterThan(0);
-    for (const call of calls) {
-      expect(call.headers.Authorization).toBeUndefined();
+  it.each([
+    [{ TypeScript: 465, Python: 429, CSS: 69, Rust: 37 }],
+    [{ TypeScript: 7, Python: 11, CSS: 13, Go: 17 }],
+    [{ TypeScript: 1, Python: 999_999 }],
+    [{ TypeScript: 123_457, Python: 98_765, CSS: 5_432, HTML: 1_111, Shell: 999 }],
+  ])("always sums to exactly 100.0 (%o)", (bytes) => {
+    const shares = languageShares(bytes);
+    expect(total(shares)).toBe(1000);
+    for (const share of shares) {
+      expect(Math.round(share.percent * 10)).toBeCloseTo(share.percent * 10, 9);
     }
   });
 });

@@ -33,18 +33,18 @@ function uniqueUrls(urls) {
 }
 
 /**
- * Resolve the derived SEO values used across the build: the effective
- * description (hero brief unless overridden), the canonical origin, the
+ * Resolve the derived SEO values used across the build: the description, the
+ * canonical origin, the
  * absolute share-image URL and the site name — from a single config.
  */
 export function resolveSeo(config) {
-  const { seo, hero, identity, socials } = config;
+  const { seo, identity, socials } = config;
   const siteUrl = trimTrailingSlash(seo.siteUrl);
   return {
     siteUrl,
-    siteName: `${identity.brand}${identity.brandTld}`,
+    siteName: seo.siteName,
     title: seo.title,
-    description: seo.description ?? hero.lead,
+    description: seo.description,
     canonicalUrl: `${siteUrl}/`,
     image: seo.image,
     imageUrl: absoluteUrl(siteUrl, seo.image.path),
@@ -144,16 +144,16 @@ export function renderSitemap(siteUrl, entries) {
  * (--page / --band in styles/tokens.css); icons are the baked PNGs in static/.
  */
 export function renderManifest(config) {
-  const { identity, hero, seo } = config;
+  const { identity, seo } = config;
   const manifest = {
-    name: `${identity.brand}${identity.brandTld}`,
+    name: seo.siteName,
     short_name: identity.brand,
-    description: seo.description ?? hero.lead,
+    description: seo.description,
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f3f2ec",
-    theme_color: "#181a1b",
+    background_color: "#F7F3E8",
+    theme_color: "#F7F3E8",
     icons: [
       { src: "/icon-192.png", type: "image/png", sizes: "192x192" },
       { src: "/icon-512.png", type: "image/png", sizes: "512x512" },

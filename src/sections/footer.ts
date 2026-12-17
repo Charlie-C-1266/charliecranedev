@@ -1,8 +1,13 @@
-import { el, linkTo, multiline } from "../dom.js";
+import { el, linkTo } from "../dom.js";
 import type { SiteConfig } from "../types.js";
 
-/** Footer CTA band (section 8): prompt, big headline, email + socials. */
-export function renderFooter(config: SiteConfig): HTMLElement {
+/** The bottom-row credit, e.g. "© 2026 Charlie Crane · Bristol", for the year of `now`. */
+export function copyrightLine(credit: string, now: Date = new Date()): string {
+  return `© ${now.getFullYear()} ${credit}`;
+}
+
+/** Footer: the headline, the email link and a bottom row with the credit and social links. */
+export function renderFooter(config: SiteConfig, now: Date = new Date()): HTMLElement {
   const { footer, socials } = config;
 
   const email = el("a", {
@@ -11,19 +16,26 @@ export function renderFooter(config: SiteConfig): HTMLElement {
     attrs: { href: `mailto:${footer.email}` },
   });
 
-  const socialLinks = el("div", {
-    class: "site-footer__socials",
-    children: socials.map((social) => linkTo(social.href, "social", [social.label])),
+  const links = el("ul", {
+    class: "site-footer__links",
+    children: socials.map((social) =>
+      el("li", { children: [linkTo(social.href, "site-footer__link", [social.shortLabel])] }),
+    ),
   });
 
-  const inner = el("div", {
-    class: "wrap site-footer__inner",
+  const bottom = el("div", {
+    class: "site-footer__bottom",
+    children: [el("p", { class: "site-footer__credit", text: copyrightLine(footer.credit, now) }), links],
+  });
+
+  return el("footer", {
+    class: "site-footer",
+    attrs: { id: "contact" },
     children: [
-      el("div", { class: "site-footer__prompt", text: footer.prompt }),
-      el("h2", { class: "site-footer__title", children: multiline(footer.titleLines) }),
-      el("div", { class: "site-footer__row", children: [email, socialLinks] }),
+      el("div", {
+        class: "site-footer__inner",
+        children: [el("h2", { class: "site-footer__title", text: footer.title }), email, bottom],
+      }),
     ],
   });
-
-  return el("footer", { class: "site-footer", attrs: { id: "contact" }, children: [inner] });
 }

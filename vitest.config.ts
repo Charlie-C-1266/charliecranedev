@@ -27,8 +27,11 @@ export default defineConfig({
         "src/**/*.d.ts",
         // Thin composition-root wiring is exercised end-to-end by Playwright.
         "src/main.ts",
+        "src/blog-main.ts",
         // Build-time generated data (from content/blog/*.md); no logic to cover.
         "src/posts.generated.ts",
+        // Build-time generated data (from content/tools.json); no logic to cover.
+        "src/tools.generated.ts",
         // Build-time generated data (baked GitHub activity); no logic to cover.
         "src/github-activity.generated.ts",
       ],

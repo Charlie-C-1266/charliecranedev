@@ -1,6 +1,9 @@
 // Shared fakes for the unit suite: in-memory Storage, a stub MediaQueryList,
-// and a controllable fetch — so every module can be tested without touching a
-// real browser API or the network.
+// a controllable fetch and small activity fixtures — so every module can be
+// tested without touching a real browser API or the network.
+
+import type { RepoCommit } from "../../src/github/activity-types.js";
+import type { ActivityData } from "../../src/types.js";
 
 /** A minimal in-memory implementation of the Storage interface. */
 export class MemoryStorage implements Storage {
@@ -73,4 +76,48 @@ export function fakeFetch(response: Response | ((url: string) => Response)): typ
     const url = typeof input === "string" ? input : input.toString();
     return typeof response === "function" ? response(url) : response;
   }) as unknown as typeof fetch;
+}
+
+/** A commit from one of the filter repos, newest-first ordering decided by `dateIso`. */
+export function repoCommit(repo: string, sha: string, dateIso: string, message = `change ${sha}`): RepoCommit {
+  return {
+    repo,
+    sha: sha.padEnd(40, "0"),
+    shortSha: sha.slice(0, 6),
+    message,
+    dateIso,
+    url: `https://github.com/me/${repo}/commit/${sha}`,
+  };
+}
+
+/**
+ * Small, fixed activity data: two partial weeks (Thu 10 – Sat 12 Dec, then
+ * Sun 13 – Mon 14 Dec 2026), and commits across two repos.
+ */
+export function activityFixture(overrides: Partial<ActivityData> = {}): ActivityData {
+  return {
+    repos: ["PiLedger", "site"],
+    commits: [
+      repoCommit("site", "aaaaaa1", "2026-12-14T10:00:00Z", "Fix the hero\n"),
+      repoCommit("PiLedger", "bbbbbb2", "2026-12-13T10:00:00Z", "Add budgets"),
+      repoCommit("PiLedger", "cccccc3", "2026-12-01T10:00:00Z"),
+    ],
+    weeks: [
+      [
+        { date: "2026-12-10", count: 0, level: 0 },
+        { date: "2026-12-11", count: 1, level: 1 },
+        { date: "2026-12-12", count: 4, level: 2 },
+      ],
+      [
+        { date: "2026-12-13", count: 6, level: 2 },
+        { date: "2026-12-14", count: 25, level: 4 },
+      ],
+    ],
+    contributionTotal: 1152,
+    publicRepoCount: 11,
+    profileUrl: "https://github.com/me",
+    languages: [{ name: "TypeScript", percent: 100 }],
+    languageSince: "2026-06-17",
+    ...overrides,
+  };
 }

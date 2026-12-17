@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderFooter } from "../../../src/sections/footer.js";
+import { copyrightLine, renderFooter } from "../../../src/sections/footer.js";
 import { siteConfig } from "../../../src/config.js";
 
 describe("renderFooter", () => {
@@ -9,14 +9,27 @@ describe("renderFooter", () => {
     expect(footer.getAttribute("id")).toBe("contact");
 
     const email = footer.querySelector(".site-footer__email");
-    expect(email?.getAttribute("href")).toBe(`mailto:${siteConfig.footer.email}`);
+    expect(email?.getAttribute("href")).toBe("mailto:hello@charliecrane.dev");
+    expect(email?.textContent).toBe("hello@charliecrane.dev");
 
-    expect(footer.querySelectorAll(".social")).toHaveLength(siteConfig.socials.length);
-    expect(footer.querySelector(".site-footer__prompt")?.textContent).toBe(siteConfig.footer.prompt);
+    const links = [...footer.querySelectorAll(".site-footer__link")];
+    expect(links.map((link) => link.textContent)).toEqual(["GitHub", "LinkedIn", "Portfolio"]);
+    expect(links.map((link) => link.getAttribute("target"))).toEqual(["_blank", "_blank", "_blank"]);
   });
 
-  it("renders the headline across two lines", () => {
+  it("credits the current year in the bottom row", () => {
+    const footer = renderFooter(siteConfig, new Date("2031-03-01T12:00:00Z"));
+    expect(footer.querySelector(".site-footer__credit")?.textContent).toBe("© 2031 Charlie Crane · Bristol");
+    expect(copyrightLine("X", new Date("2026-06-01T12:00:00Z"))).toBe("© 2026 X");
+    expect(renderFooter(siteConfig).querySelector(".site-footer__credit")?.textContent).toContain(
+      String(new Date().getFullYear()),
+    );
+  });
+
+  it("renders the headline with no terminal prompt", () => {
     const footer = renderFooter(siteConfig);
-    expect(footer.querySelectorAll(".site-footer__title br")).toHaveLength(siteConfig.footer.titleLines.length - 1);
+    expect(footer.querySelector(".site-footer__title")?.textContent).toBe("Let's automate the boring bits.");
+    expect(footer.textContent).not.toContain("$");
+    expect(footer.textContent).not.toContain("say-hello");
   });
 });

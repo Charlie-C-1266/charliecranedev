@@ -1,12 +1,9 @@
 // Minimal, dependency-free client-side error reporting.
 //
-// The app deliberately swallows failures to keep the page intact — a live
-// GitHub outage must never blank the panels (see data-source.ts / app.ts). But
-// swallowing *silently* means a persistent failure (say the live GitHub calls
-// quietly start 404-ing) would go unnoticed. This makes those failures
-// observable without a third-party SDK or a CSP hole: it logs to the console
-// and, when Vercel Web Analytics is present, emits a same-origin custom event
-// so the failure surfaces in the dashboard.
+// Uncaught errors and unhandled rejections in the browser would otherwise go
+// unnoticed. This makes those failures observable without a third-party SDK or
+// a CSP hole: it logs to the console and, when Vercel Web Analytics is present,
+// emits a same-origin custom event so the failure surfaces in the dashboard.
 
 /** Reports a client-side error under a short context label. */
 export type ErrorReporter = (context: string, error: unknown) => void;

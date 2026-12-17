@@ -1,10 +1,13 @@
-# testingcharlie.co.uk
+# charliecrane.dev
 
-Personal site for **Charlie** — senior test engineer, automation & DevOps. A
-single-page portfolio in the _editorial-studio-meets-CI-dashboard_ style:
-confident display type with a test-engineer flavour (a live CI/CD pipeline
-strip, a `git log` panel, a GitHub contribution grid, coverage/flake stats and
-passing badges). Ships with a light/dark theme toggle.
+Personal site for **Charlie Crane** — senior test engineer, automation & DevOps,
+served at <https://charliecrane.dev> (the old domain 308-redirects here; see
+`vercel.json`). The repo is still called `testingcharlie`. A
+calm, single-page site: a short bio, the tools I'm reaching for (with a
+language bar computed from my repos), real GitHub activity (a full-year
+contribution calendar, a repo filter and recent commits, all baked at build
+time and refreshed nightly) and the writing list. Light (ivory) and dark
+themes, with a circular reveal on the toggle.
 
 Built with plain HTML, CSS and TypeScript — no framework, no bundler. The
 TypeScript compiles with `tsc` to `dist/` and the page renders itself from a
@@ -15,43 +18,55 @@ typed data model in the browser.
 ```
 index.html              Page shell: fonts, anti-FOUC theme boot, #app mount
 styles/tokens.css       Design tokens (light + dark) as CSS custom properties
-styles/style.css        Component styles (consume tokens only)
+styles/base.css         Reset, typography, focus, view-transition rules
+styles/header.css       Header, nav, icon buttons, mobile menu
+styles/sections.css     Hero, the shared section shell + hover, about
+styles/tools.css        Tools: language bar and tool grid
+styles/activity.css     Activity: calendar, repo filter, commit list
+styles/writing.css      Writing rows
+styles/footer.css       Footer
+styles/blog.css         Blog post + index pages
 styles/fonts.css        @font-face for the self-hosted (same-origin) web fonts
 src/
   types.ts              All domain interfaces (the compile-time contract)
   config.ts             Hand-authored content + settings  ← edit this
   posts.generated.ts    Blog manifest, generated from content/blog/*.md
-  seed.ts               Fallback/first-paint data for the live panels
-  dom.ts                Typed element helpers (el, linkTo, multiline…)
-  time.ts               relativeTime() for git-log timestamps
+  seed.ts               Activity data, read from the build-baked GitHub module
+  dom.ts                Typed element helpers (el, linkTo, externalLink…)
+  time.ts               relativeTime() for commit ages
+  tools.generated.ts    Tool list, generated from content/tools.json
+  activity/             Pure Activity logic: calendar layout + wording, selectCommits
   theme.ts              ThemeController (localStorage + prefers-color-scheme)
+  theme-reveal.ts       Circular View Transitions theme reveal (instant fallback)
+  icons.ts              Inline SVG icons (Simple Icons marks + line icons)
+  menu.ts               Mobile menu disclosure
   reporting.ts          Dependency-free client error/RUM reporting seam
-  github/
-    api-types.ts        Narrow shapes of the GitHub REST responses
-    client.ts           GitHubClient — injectable fetch, no token required
-    mappers.ts          Pure API→domain mappers (commits, heat levels)
-  data-source.ts        LiveDataSource — live GitHub with seed fallback
-  sections/             One render module per section (nav, hero, pipeline,
-                        marquee, featured, git-log, github-panel, activity,
-                        work, writing, footer, chrome)
-  app.ts                renderPage + mountApp (composition + hydration)
+  sections/             One render module per section (header, hero, shell, about,
+                        tools, language-bar, activity, contribution-calendar,
+                        repo-filter, commit-list, writing, footer)
+  app.ts                renderPage + mountApp/mountHeader (composition + wiring)
   main.ts               Entry point: builds real deps, calls mountApp
+  blog-main.ts          Blog entry point: mounts the shared header
 content/
   blog/                 Authored posts in Markdown (+ _template.md) ← write here
+  tools.json            The curated Tools list ({name, url}), validated at build
+  activity-repos.json   The Activity repo filter, in display order
 static/                 Brand assets copied verbatim → public/ root
   favicon.svg, *.png, favicon.ico, og.png   icons + 1200×630 social card
-  caniaffordthat.png    Featured-project screenshot (npm run gen:screenshot)
-  fonts/*.woff2         Self-hosted Space Grotesk + JetBrains Mono (variable)
+  fonts/*.woff2         Self-hosted Geist + Geist Mono (variable, OFL.txt)
 scripts/
   blog.mjs              Build-time blog engine (Markdown → HTML, manifest)
   build-blog-manifest.mjs  Writes src/posts.generated.ts (runs before tsc)
   build-site.mjs        Assembles the deployable bundle → public/
+  github.mjs            GitHub bake: fetch, shape (levels, bots, shares), fallback
+  build-github-activity.mjs  Writes src/github-activity.generated.ts (runs first)
+  tools.mjs, build-tools-manifest.mjs  Validate content/tools.json → src/tools.generated.ts
   seo.mjs               SEO/social generators (OG, JSON-LD, robots, sitemap)
   gen-assets.mjs        Regenerate favicons + OG card (npm run gen:assets)
-  gen-screenshot.mjs    Bake the featured-site screenshot (npm run gen:screenshot)
 tests/
-  unit/                 Vitest (jsdom) — render fns, theme, client, mappers, CSP, blog
-  e2e/                  Playwright — theme, hydration, responsive, a11y, blog
+  unit/                 Vitest (jsdom) — render fns, theme, GitHub bake, CSP, SEO, blog
+  e2e/                  Playwright (desktop + Pixel 7) — nav, theme, tools, activity,
+                        responsive + touch targets, copy, axe in both themes, blog
 vercel.json             Build/output settings + security headers (CSP etc.)
 ```
 
@@ -61,52 +76,61 @@ only module that reaches for real browser globals.
 
 ## Data & the GitHub API
 
-The recent-activity section shows **real** GitHub data, never placeholders. It is
-sourced in two ways:
+The Tools language bar and the Activity section show **real** GitHub data,
+never placeholders. It is **baked at build time only**: the browser makes no
+GitHub API calls and the CSP's `connect-src` is `'self'`.
 
-**Baked at build time** (`scripts/build-github-activity.mjs` → the committed
-`src/github-activity.generated.ts`, consumed by `src/seed.ts`):
+**The bake** (`scripts/github.mjs`, run by `scripts/build-github-activity.mjs`
+→ the committed `src/github-activity.generated.ts`, read by `src/seed.ts`):
 
-- **recent commits** ← read from the repos you most recently pushed to
-  (`GET /repos/{repo}/commits`), merged newest-first, merge-commits dropped.
-  **Bot commits are dropped too** (Dependabot, github-actions, scheduled
-  generated-file commits): a commit counts as automated when its author is a
-  `Bot` account, has a `[bot]` login, or commits from a `[bot]@…` email. The
-  committer and the message are ignored, so your own squash-merged PRs and
-  commits co-authored with an assistant stay in. To see past runs of bot
-  commits, each repo is read 30 commits deep and the 8 most recently pushed
-  repos are scanned, with at most 4 commits taken from any one repo.
-  NB: the public _events_ endpoint no longer returns commit details, so we can't
-  derive commit messages from it — hence reading the repos directly.
-- **public repo count** and **profile URL** ← `GET /users/{user}`.
-- **contribution calendar + yearly total** ← GitHub **GraphQL** (`contributions
-  collection`). This needs authentication, so it is fetched **only when
-  `GH_CONTRIB_TOKEN` is set** at build time.
+- **Contribution calendar and yearly total** ← GraphQL
+  `contributionsCollection.contributionCalendar`: 53 Sunday-first weeks of
+  daily counts. Levels come from the count: 0, 1–3, 4–9, 10–19 and 20+. This
+  needs a token (below). Private contributions only count if "Include private
+  contributions" is on in the GitHub profile settings.
+- **Public repo count and profile URL** ← `GET /users/{user}`.
+- **Commits** ← `GET /repos/{user}/{repo}/commits?per_page=10` for each repo in
+  `content/activity-repos.json` (the Activity filter, in display order). Bot
+  commits are dropped (a `Bot` account, a `[bot]` login or a `[bot]@…` email);
+  the rest are merged newest first. "All repos" shows the newest 6; a repo
+  chip shows that repo's (up to 10). The public _events_ API is not used: it no
+  longer carries commit messages.
+- **Language bar** ← `GET /users/{user}/repos?sort=pushed&per_page=50`, keeping
+  public, non-fork, non-archived repos pushed in the last 6 months, then summing
+  `GET /repos/{repo}/languages`. TypeScript, Python and CSS are shown and the
+  rest is "Other"; the shares sum to exactly 100. The caption's month is the
+  start of that window.
 
-**Refreshed live at runtime** — `LiveDataSource` re-fetches the repo count and
-profile in the browser so they stay current between deploys. Any failure
-(offline, rate-limited) is swallowed and the baked data stays. The commit feed
-is _not_ among these: it hydrates from `GET /users/{user}/events/public`, which
-no longer carries commit details, so it always falls back to the baked list.
-Keeping it fresh is the scheduled rebuild's job (below).
+**Timestamps are formatted at render, not at build.** Each commit carries its
+ISO date and the age ("2h ago") is computed against the visitor's clock, so an
+older bake never claims its newest commit was "just now".
 
-**Timestamps are formatted at render, not at build.** `Commit.dateIso` carries
-the raw ISO string and the age ("2h ago") is computed against the visitor's
-clock in `renderCommitRow`. Baking the formatted string instead would freeze it:
-a page built a fortnight ago would still be claiming its newest commit was
-"just now".
+> The bake is resilient: a network or token failure keeps the last committed
+> `github-activity.generated.ts` and never fails the build. A tokenless build
+> also keeps a committed calendar rather than replace it with an empty one.
+> If a local build rewrites the generated file, `git checkout --` it unless you
+> mean to commit fresh data.
 
-> The build step is resilient: a network/token failure leaves the last committed
-> `github-activity.generated.ts` untouched and never blocks a build.
+### The token (`GITHUB_TOKEN` or `GH_CONTRIB_TOKEN`)
 
-### Keeping it fresh (`refresh-github-activity.yml`)
+The calendar and the contribution total need a token; everything else is
+public. The build reads `GITHUB_TOKEN`, falling back to `GH_CONTRIB_TOKEN` (the
+name already set on Vercel). Without either, the section shows just the public
+repo count: no invented grid.
 
-Because the data is baked at build time and Vercel only builds on a push to
-`main`, a quiet fortnight would otherwise leave a fortnight-old commit feed.
-[`.github/workflows/refresh-github-activity.yml`](.github/workflows/refresh-github-activity.yml)
-pings a **Vercel Deploy Hook** daily (06:17 UTC) so the site re-bakes on a
-schedule — commits, calendar and repo count together. Nothing is committed; the
-generated file in git is only the local/offline fallback.
+1. Create a **read-only** token: a fine-grained PAT (no extra scopes for public
+   data) or a classic PAT with `read:user`.
+2. Add it to the **Vercel** project → Settings → Environment Variables as
+   `GITHUB_TOKEN`. It is a build secret and never reaches the browser.
+3. Locally, copy `.env.example` to `.env` and fill it in, or run
+   `GITHUB_TOKEN=xxx npm run refresh:github`.
+
+### The nightly rebuild (`refresh-github-activity.yml`)
+
+Vercel only builds on a push to `main`, so without a schedule the data would
+freeze. [`.github/workflows/refresh-github-activity.yml`](.github/workflows/refresh-github-activity.yml)
+pings a **Vercel Deploy Hook** nightly (06:17 UTC) and on `workflow_dispatch`,
+and the rebuild re-bakes everything together. Nothing is committed.
 
 One-off setup:
 
@@ -115,27 +139,6 @@ One-off setup:
 2. GitHub → repo Settings → Secrets and variables → Actions → add it as
    `VERCEL_DEPLOY_HOOK_URL`. Anyone holding that URL can trigger a deploy, so it
    belongs in a secret.
-
-Run it on demand any time from the **Actions** tab (`workflow_dispatch`).
-
-### Enabling the contribution graph (`GH_CONTRIB_TOKEN`)
-
-The heat grid and "N contributions in the last year" figure need a token
-(everything else is public). Without one, the panel honestly shows just your
-public repo count — no fabricated grid.
-
-1. Create a **read-only** GitHub token — a fine-grained PAT (no extra scopes
-   needed for public contributions) or a classic PAT with `read:user`.
-2. Add it to the **Vercel** project → Settings → Environment Variables as
-   `GH_CONTRIB_TOKEN`. It is a **build secret** and is never shipped to the
-   browser (only the resulting public numbers are baked into static output).
-3. To preview locally: `GH_CONTRIB_TOKEN=xxx npm run build:site` (or
-   `npm run refresh:github`), then commit the regenerated
-   `src/github-activity.generated.ts`.
-
-Each deploy re-bakes fresh data — including the daily scheduled one above. The
-calendar reflects the last 12 months as of the build, and is the one piece that
-_only_ a rebuild can refresh (the browser has no token).
 
 ## Writing (the blog)
 
@@ -208,13 +211,15 @@ npm run typecheck    # tsc for src (build config) and tests (test config)
 npm test             # Vitest unit tests
 npm run coverage     # Vitest with coverage (95% line/branch/fn/stmt gate)
 npm run test:e2e     # Playwright end-to-end (desktop + mobile, incl. axe-core)
-npm run lighthouse   # Lighthouse budget on the built bundle (a11y/SEO/best-practices)
+npm run lighthouse   # Lighthouse CI on the built bundle (all four categories ≥ 95)
 npm run check        # lint + typecheck + coverage + build, all in one
 ```
 
 First-time Playwright setup needs a browser: `npx playwright install chromium`.
-`npm run lighthouse` needs a local Chrome (CI uses the runner's; point it at any
-Chrome with `CHROME_PATH=…`). Linting/formatting is [Biome](https://biomejs.dev)
+`npm run lighthouse` needs a local Chrome (CI uses the runner's). Without one,
+point it at Playwright's Chromium, e.g.
+`CHROME_PATH=~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`. The
+e2e server runs on port 4187. Linting/formatting is [Biome](https://biomejs.dev)
 (`biome.json`) — chosen because it doesn't depend on the classic TypeScript
 compiler API, so it works with the TS 7 native build (unlike eslint/gts).
 
@@ -226,9 +231,10 @@ compiler API, so it works with the TS 7 native build (unlike eslint/gts).
 - **Dependency audit** — `npm audit --omit=dev` gates the dependencies that
   actually ship (currently none — everything is build/dev tooling). Dev-tooling
   advisories are left to Dependabot rather than failing the build.
-- **Lighthouse** — hard-gates best-practices + SEO; accessibility is a warning
-  until the muted-text contrast tokens are re-tuned (tracked separately), since
-  the structural a11y gate is axe-core in the e2e suite.
+- **Lighthouse** — hard-gates performance, accessibility, best practices and
+  SEO at 0.95 on the home page, a blog post and the blog index.
+- **axe-core** — the e2e suite scans the home page in both themes (colour
+  contrast included), the open mobile menu and the blog with no violations.
 - **Pinned actions** — every GitHub Action is pinned to a commit SHA (with a
   version comment); Dependabot keeps the SHAs current.
 
@@ -261,8 +267,8 @@ site. `vercel.json` pins this contract so the dashboard needs no manual setup:
 `vercel.json` also sends security headers on every response: a strict,
 **same-origin Content-Security-Policy** — scripts limited to same-origin plus
 the one inline boot script (pinned by sha256 hash), styles and fonts to
-same-origin only (the web fonts are self-hosted, below), and connections limited
-to the GitHub API — plus `X-Content-Type-Options`, `X-Frame-Options`,
+same-origin only (the web fonts are self-hosted), and connections to
+same-origin only — plus `X-Content-Type-Options`, `X-Frame-Options`,
 `Referrer-Policy`, `Strict-Transport-Security` and `Permissions-Policy`. A unit
 test (`tests/unit/csp.test.ts`) keeps the pinned script hash in sync with
 `index.html` and asserts no third-party font origin creeps back in, so the
@@ -285,27 +291,27 @@ Set the production origin once via `siteConfig.seo.siteUrl`.
 
 Colours are entirely driven by CSS custom properties defined in
 `styles/tokens.css`. `ThemeController` sets `data-theme="light|dark"` on
-`<html>`, initialising from `localStorage` then the OS `prefers-color-scheme`,
-and persists the user's choice. A tiny inline script in `index.html` applies the
-saved theme before first paint to avoid a flash.
+`<html>`, initialising from `localStorage` (key `theme`; a choice saved under
+the old `tc-theme` key is migrated) then the OS `prefers-color-scheme`, and
+persists the user's choice. A tiny inline script in `index.html` applies the
+theme and the matching `theme-color` before first paint, so there's no flash.
+The toggle reveals the new theme as a circle growing from the button (View
+Transitions API), and switches instantly without it or under reduced motion.
 
 ## Making it yours
 
-Everything below is placeholder content from the design handoff — edit
-`src/config.ts` (and add assets) to replace it:
+All hand-authored content lives in `src/config.ts`:
 
-- **GitHub account** — `identity.githubUsername` drives the live API (currently
-  `Charlie-C-1266`); `identity.githubHandle` is the displayed `@handle`.
-- **Socials** — a real LinkedIn URL in `socials[]`.
-- **Featured screenshot** — `featured.screenshot.src` points at
-  `/caniaffordthat.png`, baked from the live site by `npm run gen:screenshot`
-  into `static/`. Re-run it after the featured site's design changes; clear
-  `src` to fall back to the striped placeholder.
-- **Projects** — `work[]`.
-- **UI strings** — every fixed on-page label (section prompts like `$ ~/writing`,
-  the "get in touch" button, the theme-toggle text, the pipeline status /
-  `github` panel title, the "coming soon" placeholder) lives in `ui`, so there
-  are no words hard-coded in the render layer to hunt down.
+- **Tools** — edit `content/tools.json` (`{ "name", "url" }` per tool); the
+  build validates it and regenerates `src/tools.generated.ts`.
+- **Activity filter** — edit `content/activity-repos.json` (repo names under
+  Charlie-C-1266, in chip order); the next bake fetches their commits.
+- **Socials** — GitHub, LinkedIn and Portfolio & CV in `socials[]`.
+- **Copy** — `hero`, `about`, `tools`, `activity` and `footer` hold the on-page wording.
+- **UI strings** — every fixed on-page label (section labels like `~/writing`,
+  the "Get in touch" button, the theme-toggle text, the "coming soon"
+  placeholder) lives in `ui`, so there are no words
+  hard-coded in the render layer to hunt down.
 - **Writing** — posts are authored as Markdown in `content/blog/` and generated
   at build time; see [Writing](#writing-the-blog). Remove the sample post
   (`content/blog/2026-07-17-hello-world.md`) once you publish a real one.
@@ -313,6 +319,3 @@ Everything below is placeholder content from the design handoff — edit
 Related: Charlie's portfolio lives at
 <https://charlie-c-1266.github.io/my-portfolio/> and is slated for a restyle to
 match this site's token system.
-
-```
-```

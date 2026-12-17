@@ -1,0 +1,181 @@
+/*
+ * Site header (brief §4): wordmark, primary nav, social icons, theme toggle and
+ * the "Get in touch" pill. Nav links, icons, the toggle and the menu button
+ * share one hover: a --pill background fades in and the text or icon turns
+ * --ink; :focus-visible matches it. Below 860px the nav and the toggle fold
+ * into the menu button's panel. Every target is at least 44px.
+ */
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--header-pad);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-right: auto;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wordmark__tld {
+  color: var(--muted);
+}
+
+.wordmark__caret {
+  color: var(--accent);
+  animation: caret-blink 1.1s step-end infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.site-nav__list {
+  display: flex;
+  align-items: center;
+}
+
+/* The shared pill hover. */
+.site-nav__link,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  transition: background-color 200ms ease;
+}
+
+.site-nav__link {
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.icon-button {
+  justify-content: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  color: var(--body2);
+  cursor: pointer;
+}
+
+.site-nav__link:hover,
+.site-nav__link:focus-visible,
+.icon-button:hover,
+.icon-button:focus-visible {
+  background-color: var(--pill);
+  color: var(--ink);
+}
+
+.site-header__icons {
+  display: flex;
+  gap: 2px;
+}
+
+.cta-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-left: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cta-pill:hover,
+.cta-pill:focus-visible {
+  background: var(--body);
+}
+
+.menu-button {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "brand icons menu"
+      "nav nav nav"
+      "theme theme theme";
+    gap: 0;
+    padding: 16px 20px;
+  }
+
+  .wordmark {
+    grid-area: brand;
+  }
+
+  .site-header__icons {
+    grid-area: icons;
+    gap: 0;
+  }
+
+  .menu-button {
+    display: inline-flex;
+    grid-area: menu;
+    margin-right: -12px;
+  }
+
+  .cta-pill,
+  .site-nav,
+  .theme-toggle {
+    display: none;
+  }
+
+  .is-menu-open .site-nav {
+    display: block;
+    grid-area: nav;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-nav__link {
+    margin-left: -14px;
+    font-size: 16px;
+  }
+
+  .is-menu-open .theme-toggle {
+    display: inline-flex;
+    grid-area: theme;
+    justify-self: start;
+    margin: 4px 0 0 -12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark__caret {
+    animation: none;
+  }
+
+  .site-nav__link,
+  .icon-button {
+    transition: none;
+  }
+}

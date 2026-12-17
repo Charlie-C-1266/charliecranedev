@@ -1,32 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { seedActivity, seedGitHub } from "../../src/seed.js";
-import { recentCommits } from "../../src/github-activity.generated.js";
-import { siteConfig } from "../../src/config.js";
+import * as baked from "../../src/github-activity.generated.js";
+import { seedActivity } from "../../src/seed.js";
 
-// The seed is now build-baked real data (scripts/github.mjs), so these assert
-// structure/provenance rather than specific placeholder values.
+// The seed is build-baked real data (scripts/github.mjs), so these assert
+// structure and provenance rather than specific values.
 describe("seed data", () => {
-  it("derives the github summary branding from the site config", () => {
-    expect(seedGitHub.handle).toBe(siteConfig.identity.githubHandle);
-    expect(seedGitHub.profileUrl).toBe(siteConfig.identity.githubUrl);
+  it("passes the bake straight through", () => {
+    expect(seedActivity).toEqual({
+      repos: baked.activityRepos,
+      commits: baked.repoCommits,
+      weeks: baked.contributionWeeks,
+      contributionTotal: baked.contributionTotal,
+      publicRepoCount: baked.publicRepoCount,
+      profileUrl: baked.profileUrl,
+      languages: baked.languageShares,
+      languageSince: baked.languageSince,
+    });
   });
 
-  it("carries well-formed, non-negative github figures", () => {
-    expect(Array.isArray(seedGitHub.contributions)).toBe(true);
-    expect(seedGitHub.contributionCount).toBeGreaterThanOrEqual(0);
-    expect(seedGitHub.repoCount).toBeGreaterThanOrEqual(0);
-  });
-
-  it("every baked commit is well-formed", () => {
-    for (const commit of recentCommits) {
-      expect(commit.hash).toMatch(/^[0-9a-f]+$/);
+  it("every baked commit is well-formed and from a filter repo", () => {
+    for (const commit of seedActivity.commits) {
+      expect(commit.shortSha).toMatch(/^[0-9a-f]{6}$/);
+      expect(commit.sha.startsWith(commit.shortSha)).toBe(true);
       expect(commit.message.length).toBeGreaterThan(0);
       expect(commit.url).toMatch(/^https:\/\/github\.com\//);
+      expect(seedActivity.repos).toContain(commit.repo);
     }
   });
 
-  it("bundles baked commits and the github summary into seedActivity", () => {
-    expect(seedActivity.commits).toBe(recentCommits);
-    expect(seedActivity.github).toBe(seedGitHub);
+  it("carries non-negative figures and a dated language window", () => {
+    expect(seedActivity.contributionTotal).toBeGreaterThanOrEqual(0);
+    expect(seedActivity.publicRepoCount).toBeGreaterThanOrEqual(0);
+    expect(seedActivity.languageSince).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("no longer exports the legacy shims", () => {
+    expect("recentCommits" in baked).toBe(false);
+    expect("contributionCells" in baked).toBe(false);
   });
 });

@@ -1,17 +1,16 @@
 {
   "name": "testingcharlie",
   "version": "1.0.0",
-  "description": "Personal site for Charlie — senior test engineer. Editorial-studio meets CI dashboard.",
+  "description": "charliecrane.dev — personal site for Charlie Crane, Bristol-based senior test engineer: tools, GitHub activity and writing.",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "tsc",
-    "build:site": "node scripts/build-github-activity.mjs && node scripts/build-blog-manifest.mjs && tsc && node scripts/build-site.mjs",
+    "build:site": "node scripts/build-github-activity.mjs && node scripts/build-blog-manifest.mjs && node scripts/build-tools-manifest.mjs && tsc && node scripts/build-site.mjs",
     "refresh:github": "node scripts/build-github-activity.mjs",
     "gen:assets": "node scripts/gen-assets.mjs",
-    "gen:screenshot": "tsc && node scripts/gen-screenshot.mjs",
     "watch": "tsc --watch",
     "lint": "biome check",
     "lint:fix": "biome check --write",
@@ -36,7 +35,7 @@
     "typescript",
     "test-engineering"
   ],
-  "author": "Charlie",
+  "author": "Charlie Crane",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/Charlie-C-1266/testingcharlie/issues"

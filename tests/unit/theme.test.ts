@@ -1,9 +1,15 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { THEME_STORAGE_KEY, ThemeController, toggleLabel } from "../../src/theme.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  LEGACY_THEME_STORAGE_KEY,
+  THEME_COLORS,
+  THEME_STORAGE_KEY,
+  ThemeController,
+  toggleLabel,
+} from "../../src/theme.js";
 import { siteConfig } from "../../src/config.js";
 import { fakeMedia, MemoryStorage, throwingStorage } from "./helpers.js";
 
-// The controller now takes its button labels from config; the tests inject the
+// The controller takes its toggle labels from config; the tests inject the
 // real ones so behaviour and copy stay in step with the live site.
 const labels = siteConfig.ui.themeToggle;
 
@@ -13,8 +19,65 @@ function makeRoot(): HTMLElement {
 
 describe("toggleLabel", () => {
   it("describes the action the button performs", () => {
-    expect(toggleLabel("light", labels)).toBe(labels.toDark);
-    expect(toggleLabel("dark", labels)).toBe(labels.toLight);
+    expect(toggleLabel("light", labels)).toBe("Switch to dark mode");
+    expect(toggleLabel("dark", labels)).toBe("Switch to light mode");
+  });
+});
+
+describe("theme storage", () => {
+  it("uses the brief's key and remembers the legacy one", () => {
+    expect(THEME_STORAGE_KEY).toBe("theme");
+    expect(LEGACY_THEME_STORAGE_KEY).toBe("tc-theme");
+  });
+
+  it("migrates a choice saved under the legacy key", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(LEGACY_THEME_STORAGE_KEY, "dark");
+    const controller = new ThemeController({ labels, root: makeRoot(), storage, media: fakeMedia(false) });
+    expect(controller.resolveInitial()).toBe("dark");
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(storage.getItem(LEGACY_THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it("prefers the current key over the legacy one", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(THEME_STORAGE_KEY, "light");
+    storage.setItem(LEGACY_THEME_STORAGE_KEY, "dark");
+    const controller = new ThemeController({ labels, root: makeRoot(), storage, media: fakeMedia(true) });
+    expect(controller.resolveInitial()).toBe("light");
+  });
+});
+
+describe("theme-color meta", () => {
+  it("follows the theme", () => {
+    const meta = document.createElement("meta");
+    const controller = new ThemeController({
+      labels,
+      root: makeRoot(),
+      storage: new MemoryStorage(),
+      media: fakeMedia(false),
+      themeColor: meta,
+    });
+    controller.init();
+    expect(meta.getAttribute("content")).toBe("#F7F3E8");
+    controller.set("dark");
+    expect(meta.getAttribute("content")).toBe(THEME_COLORS.dark);
+    expect(THEME_COLORS.dark).toBe("#111110");
+  });
+
+  it("finds the document's meta by default", () => {
+    const meta = document.createElement("meta");
+    meta.setAttribute("name", "theme-color");
+    document.head.append(meta);
+    const controller = new ThemeController({
+      labels,
+      root: makeRoot(),
+      storage: new MemoryStorage(),
+      media: fakeMedia(true),
+    });
+    controller.init();
+    expect(meta.getAttribute("content")).toBe("#111110");
+    meta.remove();
   });
 });
 
@@ -98,21 +161,40 @@ describe("ThemeController state", () => {
 });
 
 describe("ThemeController.bindToggle", () => {
-  it("syncs the button label and toggles on click", () => {
+  it("shows a moon in light mode and a sun in dark mode, labelled with the action", () => {
     const root = makeRoot();
     const controller = new ThemeController({ labels, root, storage: new MemoryStorage(), media: fakeMedia(false) });
     controller.init();
 
     const button = document.createElement("button");
     controller.bindToggle(button);
-    expect(button.textContent).toBe(labels.toDark);
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.querySelector("svg.icon--moon")).not.toBeNull();
+    expect(button.getAttribute("aria-label")).toBe("Switch to dark mode");
+    expect(button.getAttribute("title")).toBe("Switch to dark mode");
 
     button.click();
     expect(controller.theme).toBe("dark");
-    expect(button.textContent).toBe(labels.toLight);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
-    expect(button.getAttribute("aria-label")).toBe("Switch to light theme");
+    expect(button.querySelector("svg.icon--sun")).not.toBeNull();
+    expect(button.querySelector("svg.icon--moon")).toBeNull();
+    expect(button.getAttribute("aria-label")).toBe("Switch to light mode");
+  });
+
+  it("applies the change through the injected reveal, from the clicked button", () => {
+    const reveal = vi.fn(async (apply: () => void) => apply());
+    const controller = new ThemeController({
+      labels,
+      root: makeRoot(),
+      storage: new MemoryStorage(),
+      media: fakeMedia(false),
+      reveal,
+    });
+    controller.init();
+    const button = document.createElement("button");
+    controller.bindToggle(button);
+
+    button.click();
+    expect(reveal).toHaveBeenCalledWith(expect.any(Function), button);
+    expect(controller.theme).toBe("dark");
   });
 });
 

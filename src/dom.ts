@@ -50,18 +50,6 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, options: ElOpt
   return node;
 }
 
-/** Remove every child of `node`. Used before re-rendering a hydrated panel. */
-export function clear(node: Node): void {
-  while (node.firstChild) {
-    node.removeChild(node.firstChild);
-  }
-}
-
-/** Replace all children of `node` with `children`, in order. */
-export function replaceChildren(node: Element, children: ElChild[]): void {
-  node.replaceChildren(...children);
-}
-
 /**
  * Build an external-link anchor with the correct security rel. Any link that
  * opens a new tab must carry rel="noopener noreferrer" (tab-napping guard).
@@ -107,16 +95,4 @@ export function linkTo(
     attrs: { href, ...extraAttrs },
     children,
   });
-}
-
-/** Turn `["a", "b"]` into `["a", <br>, "b"]` for multi-line headings. */
-export function multiline(lines: string[]): ElChild[] {
-  const children: ElChild[] = [];
-  lines.forEach((line, index) => {
-    if (index > 0) {
-      children.push(el("br"));
-    }
-    children.push(line);
-  });
-  return children;
 }

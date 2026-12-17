@@ -1,43 +1,48 @@
-import type { DataSource } from "./data-source.js";
-import type { ErrorReporter } from "./reporting.js";
+import { el } from "./dom.js";
+import { bindMenu } from "./menu.js";
+import { renderAbout } from "./sections/about.js";
+import { renderActivity } from "./sections/activity.js";
+import { renderFooter } from "./sections/footer.js";
+import { MENU_PANEL_ID, renderHeader } from "./sections/header.js";
+import { renderHero } from "./sections/hero.js";
+import { renderTools } from "./sections/tools.js";
+import { renderWriting } from "./sections/writing.js";
 import type { ThemeController } from "./theme.js";
 import type { ActivityData, SiteConfig } from "./types.js";
-import { renderActivity } from "./sections/activity.js";
-import { renderFeatured } from "./sections/featured.js";
-import { renderFooter } from "./sections/footer.js";
-import { updateCommitList } from "./sections/git-log.js";
-import { renderAbout } from "./sections/about.js";
-import { updateGitHubPanel } from "./sections/github-panel.js";
-import { renderHero } from "./sections/hero.js";
-import { renderMarquee } from "./sections/marquee.js";
-import { renderNav } from "./sections/nav.js";
-import { renderWork } from "./sections/work.js";
-import { renderWriting } from "./sections/writing.js";
 
-/** Build every section, top-to-bottom, from config + initial activity data. */
+/** Id of the page's main landmark, the skip link's target. */
+export const MAIN_ID = "main";
+
+/** Build the page: header, a main landmark holding the hero and the sections, and the footer. */
 export function renderPage(config: SiteConfig, data: ActivityData): HTMLElement[] {
-  return [
-    renderNav(config),
-    renderHero(config),
-    renderMarquee(config.marqueeKeywords),
-    renderAbout(config.about, config.ui.prompts.about),
-    renderFeatured(config.featured),
-    renderActivity(config, data),
-    renderWork(config.work, config.ui),
-    renderWriting(config.posts, config.ui),
-    renderFooter(config),
-  ];
+  const main = el("main", {
+    class: "site-main",
+    attrs: { id: MAIN_ID, tabindex: "-1" },
+    children: [
+      renderHero(config.hero),
+      renderAbout(config.about, config.ui.sectionLabels.about),
+      renderTools(config.tools, config.ui.sectionLabels.tools, { shares: data.languages, since: data.languageSince }),
+      renderActivity(data, config.activity, config.ui.sectionLabels.activity),
+      renderWriting(config.posts, config.ui),
+    ],
+  });
+  return [renderHeader(config), main, renderFooter(config)];
 }
 
-/** Swap seed content in the recent-activity section for freshly hydrated data. */
-export function applyLiveData(root: ParentNode, data: ActivityData): void {
-  const commitList = root.querySelector('[data-testid="commit-list"]');
-  if (commitList) {
-    updateCommitList(commitList, data.commits);
+/**
+ * Wire a rendered header: the theme toggle and the mobile menu. Shared by the
+ * homepage and the blog pages, so both behave the same.
+ */
+export function bindHeader(header: HTMLElement, theme: ThemeController): void {
+  theme.init();
+  const toggle = header.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]');
+  if (toggle) {
+    theme.bindToggle(toggle);
   }
-  const githubPanel = root.querySelector('[data-testid="github-panel"]');
-  if (githubPanel) {
-    updateGitHubPanel(githubPanel, data.github);
+  const menuButton = header.querySelector<HTMLButtonElement>('[data-testid="menu-button"]');
+  const panel = header.querySelector<HTMLElement>(`#${MENU_PANEL_ID}`);
+  if (menuButton && panel) {
+    bindMenu(header, menuButton, panel);
   }
 }
 
@@ -45,42 +50,37 @@ export function applyLiveData(root: ParentNode, data: ActivityData): void {
 export interface MountOptions {
   root: HTMLElement;
   config: SiteConfig;
-  dataSource: DataSource;
+  /** GitHub activity baked at build time (see src/seed.ts). */
+  activity: ActivityData;
   theme: ThemeController;
-  /**
-   * Optional sink for hydration failures. Without it the page still degrades
-   * gracefully to the seed render; with it, a persistent live-data outage
-   * becomes observable instead of silently swallowed (see src/reporting.ts).
-   */
-  reportError?: ErrorReporter;
 }
 
 /**
- * Render the page from seed data for an instant first paint, wire the theme
- * toggle, then hydrate the live panels in the background. The returned
- * `hydrated` promise resolves once hydration has been applied (or safely
- * swallowed) — handy for tests.
+ * Render the page from the build-baked data and wire the header. There is no
+ * runtime GitHub fetch: the build bake plus the nightly rebuild is the single
+ * source, so every number on the page agrees with every other.
  */
-export function mountApp(options: MountOptions): { hydrated: Promise<void> } {
-  const { root, config, dataSource, theme, reportError } = options;
-
+export function mountApp(options: MountOptions): void {
+  const { root, config, activity, theme } = options;
   root.classList.add("app");
-  root.replaceChildren(...renderPage(config, dataSource.initial()));
-
-  theme.init();
-  const toggle = root.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]');
-  if (toggle) {
-    theme.bindToggle(toggle);
+  root.replaceChildren(...renderPage(config, activity));
+  // On narrow screens the calendar scrolls inside its box: start at the newest weeks.
+  const calendar = root.querySelector<HTMLElement>(".cal-scroll");
+  if (calendar) {
+    calendar.scrollLeft = calendar.scrollWidth;
   }
+  const header = root.querySelector<HTMLElement>("header");
+  if (header) {
+    bindHeader(header, theme);
+  }
+}
 
-  const hydrated = dataSource
-    .hydrate()
-    .then((live) => applyLiveData(root, live))
-    .catch((error: unknown) => {
-      // Keep the seed render on any failure — the page is already complete —
-      // but surface it so a persistent outage doesn't pass unnoticed.
-      reportError?.("hydrate", error);
-    });
-
-  return { hydrated };
+/**
+ * Mount the shared header on a static blog page: render it into `mount` with
+ * its in-page links pointing back at the homepage, then wire it.
+ */
+export function mountHeader(mount: HTMLElement, config: SiteConfig, theme: ThemeController): void {
+  const header = renderHeader(config, "/");
+  mount.replaceWith(header);
+  bindHeader(header, theme);
 }

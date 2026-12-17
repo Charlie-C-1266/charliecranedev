@@ -64,7 +64,7 @@ async function writeSeoFiles(posts) {
 /** Placeholder values injected into the HTML shell — see scripts/html-template.mjs. */
 function pageTokens() {
   // All derived from the one typed siteConfig.seo, so the head can never drift
-  // from the app: title, the brief (hero.lead unless overridden), the social
+  // from the app: title, description, the social
   // card meta and the JSON-LD structured data.
   const seo = resolveSeo(siteConfig);
   return {

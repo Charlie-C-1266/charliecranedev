@@ -1,15 +1,17 @@
 name: Refresh GitHub activity
 
-# The recent-activity panel (commit feed, contribution grid, repo count) is
-# baked into the bundle at BUILD time by scripts/build-github-activity.mjs.
-# Vercel only builds on a push to main, so without this the panel freezes at
-# whenever main was last touched — two quiet weeks means two-week-old commits.
+# The Tools language bar and the Activity section (contribution calendar and
+# total, public repo count, commits from the curated filter repos in
+# content/activity-repos.json) are baked into the bundle at BUILD time by
+# scripts/build-github-activity.mjs. Vercel only builds on a push to main, so
+# without this the data freezes at whenever main was last touched.
 #
-# This pings a Vercel Deploy Hook on a schedule. Vercel then rebuilds from main
-# with GH_CONTRIB_TOKEN set, so the bake picks up fresh commits AND the
-# contribution calendar (which needs the token and so can never be refreshed
-# from the browser). Nothing is committed — the generated file in git is only
-# the local/offline fallback, and the deploy regenerates it either way.
+# This pings a Vercel Deploy Hook nightly. Vercel then rebuilds from main with
+# a read-only GitHub token set (GITHUB_TOKEN, or GH_CONTRIB_TOKEN as a
+# fallback — the build reads GITHUB_TOKEN ?? GH_CONTRIB_TOKEN), so the bake
+# picks up fresh commits, language shares AND the contribution calendar (which
+# needs the token). Nothing is committed — the generated file in git is only
+# the fallback, kept whenever a fetch fails, and the deploy regenerates it.
 #
 # Setup (one-off):
 #   1. Vercel → Project → Settings → Git → Deploy Hooks → create one on `main`
@@ -21,7 +23,7 @@ name: Refresh GitHub activity
 
 on:
   schedule:
-    - cron: "17 6 * * *" # daily, 06:17 UTC (off the hour: scheduled runs queue)
+    - cron: "17 6 * * *" # nightly, 06:17 UTC (off the hour: scheduled runs queue)
   workflow_dispatch:
 
 permissions: {}

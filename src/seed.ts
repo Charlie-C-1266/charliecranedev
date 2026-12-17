@@ -1,25 +1,27 @@
-import { siteConfig } from "./config.js";
-import { contributionCells, contributionTotal, publicRepoCount, recentCommits } from "./github-activity.generated.js";
-import type { ActivityData, GitHubSummary } from "./types.js";
+import {
+  activityRepos,
+  contributionTotal,
+  contributionWeeks,
+  languageShares,
+  languageSince,
+  profileUrl,
+  publicRepoCount,
+  repoCommits,
+} from "./github-activity.generated.js";
+import type { ActivityData } from "./types.js";
 
-// First-paint + fallback data for the recent-activity section. Unlike the old
-// placeholders, these values are REAL — baked from the GitHub API at build time
-// (see scripts/github.mjs). Live hydration then refreshes the repo count and
-// profile URL at runtime; the contribution calendar is populated at build only
-// when GH_CONTRIB_TOKEN is set (empty otherwise, so the panel shows repos, never
-// a fabricated grid).
-
-/** GitHub panel summary, from build-baked real data. */
-export const seedGitHub: GitHubSummary = {
-  handle: siteConfig.identity.githubHandle,
-  profileUrl: siteConfig.identity.githubUrl,
-  contributions: contributionCells,
-  contributionCount: contributionTotal,
-  repoCount: publicRepoCount,
-};
-
-/** The complete seed for the recent-activity section. */
+// The Tools language bar's and the Activity section's data. These values are
+// REAL: baked from the GitHub API at build time (see scripts/github.mjs) and
+// refreshed by the nightly rebuild. Nothing is fetched in the browser. The
+// calendar is populated only when the build has a token (empty otherwise, so
+// the page shows the repo count, never a fabricated grid).
 export const seedActivity: ActivityData = {
-  commits: recentCommits,
-  github: seedGitHub,
+  repos: activityRepos,
+  commits: repoCommits,
+  weeks: contributionWeeks,
+  contributionTotal,
+  publicRepoCount,
+  profileUrl,
+  languages: languageShares,
+  languageSince,
 };

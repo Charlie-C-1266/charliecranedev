@@ -1,37 +1,60 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 /** WCAG 2.0/2.1 A + AA — the levels a public site is reasonably held to. */
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** Run axe on the page as it stands and fail with the offending rules and nodes. */
+async function expectNoViolations(page: Page, where: string): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const summary = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  expect(summary, `axe violations on the ${where}`).toEqual([]);
+}
 
 test.describe("accessibility basics", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
 
-  test("has no axe-detectable WCAG A/AA violations, in both themes", async ({ page }) => {
-    // Scan both themes — a regression in either fails the gate with the exact
-    // node. `color-contrast` is deliberately excluded for now: the muted/faint
-    // design tokens don't yet meet the 4.5:1 AA ratio, and re-tuning the palette
-    // is a visual change tracked separately. Everything else (ARIA, roles,
-    // labels, landmarks, names) is enforced here.
-    for (const theme of ["light", "dark"] as const) {
-      await page.evaluate((value) => localStorage.setItem("tc-theme", value), theme);
+  for (const theme of ["light", "dark"] as const) {
+    test(`the homepage has no axe-detectable WCAG A/AA violations in the ${theme} theme`, async ({ page }) => {
+      // Every rule runs, colour contrast included: the §3 tokens pass 4.5:1 in both themes.
+      await page.evaluate((value) => localStorage.setItem("theme", value), theme);
       await page.reload();
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(WCAG_TAGS)
-        .disableRules(["color-contrast"])
-        .analyze();
-      expect(violations, `axe violations in ${theme} theme`).toEqual([]);
-    }
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.getByTestId("commit-list").locator("a.commit").first()).toBeVisible();
+      await expectNoViolations(page, `homepage, ${theme} theme`);
+    });
+
+    test(`a blog post has no axe-detectable violations in the ${theme} theme`, async ({ page }) => {
+      await page.evaluate((value) => localStorage.setItem("theme", value), theme);
+      await page.goto("/blog/hello-world");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expectNoViolations(page, `blog post, ${theme} theme`);
+    });
+  }
+
+  test("the blog index has no axe-detectable violations", async ({ page }) => {
+    await page.goto("/blog");
+    await expectNoViolations(page, "blog index");
+  });
+
+  test("the open mobile menu has no axe-detectable violations", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.reload();
+    const menu = page.getByTestId("menu-button");
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".site-nav")).toBeVisible();
+    await expectNoViolations(page, "mobile menu open");
   });
 
   test("content links are named by their visible text (WCAG 2.5.3)", async ({ page }) => {
     // Label in Name, checked directly rather than via axe (whose rule was
     // experimental before 4.14): an aria-label that drops visible text, such as
-    // a card's description or a post's blurb, or text that runs together
+    // a post's blurb, or text that runs together
     // without spaces fails here.
-    for (const selector of [".commit", ".project-card", ".post"]) {
+    for (const selector of [".commit", ".post"]) {
       const links = page.locator(selector);
       await expect(links.first()).toBeVisible();
       for (const link of await links.all()) {
@@ -43,22 +66,34 @@ test.describe("accessibility basics", () => {
 
   test("has a single h1 and labelled landmarks", async ({ page }) => {
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("nav[aria-label='Primary']")).toBeVisible();
+    // On narrow screens the nav sits in the collapsed menu, so check it exists.
+    await expect(page.locator("nav[aria-label='Primary']")).toHaveCount(1);
+    await expect(page.locator("header")).toHaveCount(1);
+    await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("footer#contact")).toBeVisible();
   });
 
   test("exposes a keyboard skip link", async ({ page }) => {
     const skip = page.locator(".skip-link");
-    await expect(skip).toHaveAttribute("href", "#intro");
+    await expect(skip).toHaveAttribute("href", "#main");
+    await expect(page.locator("main#main")).toHaveCount(1);
     await skip.focus();
     await expect(skip).toBeFocused();
   });
 
-  test("the theme toggle is a labelled, stateful button", async ({ page }) => {
+  test("the theme toggle is a labelled icon button with a decorative icon", async ({ page }) => {
     const toggle = page.getByTestId("theme-toggle");
-    await expect(toggle).toHaveRole("button");
-    await expect(toggle).toHaveAttribute("aria-label", /Switch to (dark|light) theme/);
-    await expect(toggle).toHaveAttribute("aria-pressed", /true|false/);
+    await expect(toggle).toHaveAttribute("type", "button");
+    await expect(toggle).toHaveAttribute("aria-label", /^Switch to (dark|light) mode$/);
+    await expect(toggle.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("icon-only header links carry an aria-label and a title", async ({ page }) => {
+    for (const name of ["GitHub", "LinkedIn", "Portfolio & CV"]) {
+      const link = page.locator(`.social-icon[aria-label="${name}"]`);
+      await expect(link).toHaveAttribute("title", name);
+      await expect(link.locator("svg")).toHaveAttribute("aria-hidden", "true");
+    }
   });
 
   test("every rendered image carries alt text", async ({ page }) => {
@@ -70,11 +105,9 @@ test.describe("accessibility basics", () => {
   });
 
   test("sections are individually labelled for screen readers", async ({ page }) => {
-    await expect(page.locator("#intro")).toHaveAttribute("aria-label", "Introduction");
-    await expect(page.locator("#about")).toHaveAttribute("aria-label", "About");
-    await expect(page.locator("#featured")).toHaveAttribute("aria-label", "Featured project");
-    await expect(page.locator("#activity")).toHaveAttribute("aria-label", "Recent activity");
-    await expect(page.locator("#work")).toHaveAttribute("aria-label", "Work");
-    await expect(page.locator("#writing")).toHaveAttribute("aria-label", "Writing");
+    await expect(page.getByRole("region", { name: "I write tests that run themselves." })).toHaveAttribute("id", "top");
+    for (const id of ["about", "tools", "activity", "writing"]) {
+      await expect(page.getByRole("region", { name: `~/${id}` })).toHaveAttribute("id", id);
+    }
   });
 });
