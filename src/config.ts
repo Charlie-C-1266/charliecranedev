@@ -103,6 +103,7 @@ export const siteConfig: SiteConfig = {
   tools: {
     intro: "What I'm reaching for most right now",
     items: generatedTools,
+    languageCaption: "Share of code across repos I've pushed to since {month}",
   },
   // Generated from content/blog/*.md at build time (see scripts/blog.mjs).
   // Empty until a post exists — the writing section then shows "coming soon".

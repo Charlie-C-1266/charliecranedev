@@ -2,6 +2,8 @@
 // the file when emitting JavaScript. Everything the UI renders is described
 // here, so a typo in the data or a render function is caught before it ships.
 
+import type { LanguageShare } from "./github/activity-types.js";
+
 /** The only piece of persistent UI state. */
 export type Theme = "light" | "dark";
 
@@ -69,6 +71,11 @@ export interface ToolsContent {
   intro: string;
   /** The tools, in display order (generated from content/tools.json). */
   items: Tool[];
+  /**
+   * Caption under the language bar. `{month}` is replaced with the month the
+   * bar's window starts, from the baked `languageSince`.
+   */
+  languageCaption: string;
 }
 
 /** A single labelled highlight row in the About section (term → detail). */
@@ -248,4 +255,8 @@ export interface GitHubSummary {
 export interface ActivityData {
   commits: Commit[];
   github: GitHubSummary;
+  /** Language-bar shares (TypeScript, Python, CSS, Other); empty when unknown. */
+  languages: LanguageShare[];
+  /** Start of the language bar's window, `YYYY-MM-DD`. */
+  languageSince: string;
 }

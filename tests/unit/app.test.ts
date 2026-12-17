@@ -10,6 +10,8 @@ import { fakeMedia, MemoryStorage } from "./helpers.js";
 const activity: ActivityData = {
   commits: [{ hash: "abc123", message: "baked: commit", dateIso: "2026-08-24T11:55:00Z" }],
   github: { ...seedActivity.github, repoCount: 42 },
+  languages: seedActivity.languages,
+  languageSince: seedActivity.languageSince,
 };
 
 function makeTheme(): ThemeController {

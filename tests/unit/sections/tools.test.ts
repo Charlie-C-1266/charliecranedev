@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { siteConfig } from "../../../src/config.js";
 import { renderTool, renderToolList, renderTools } from "../../../src/sections/tools.js";
 
+const languages = { shares: [{ name: "TypeScript" as const, percent: 100 }], since: "2026-06-17" };
 const tool = { name: "Playwright", url: "https://playwright.dev" };
 
 describe("renderTool", () => {
@@ -31,7 +32,7 @@ describe("renderToolList", () => {
 
 describe("renderTools", () => {
   it("is the #tools section with its label, intro and the curated tools", () => {
-    const section = renderTools(siteConfig.tools, siteConfig.ui.sectionLabels.tools);
+    const section = renderTools(siteConfig.tools, siteConfig.ui.sectionLabels.tools, languages);
     expect(section.tagName).toBe("SECTION");
     expect(section.getAttribute("id")).toBe("tools");
     expect(section.getAttribute("aria-labelledby")).toBe("tools-label");
@@ -40,6 +41,13 @@ describe("renderTools", () => {
       "What I'm reaching for most right now",
     );
     expect(section.querySelectorAll(".section__content a.tool")).toHaveLength(12);
+  });
+
+  it("puts the language bar above the tools, or leaves it out without data", () => {
+    const content = renderTools(siteConfig.tools, "~/tools", languages).querySelector(".section__content");
+    expect([...(content?.children ?? [])].map((child) => child.className)).toEqual(["langbar", "tools"]);
+    const bare = renderTools(siteConfig.tools, "~/tools", { shares: [], since: "2026-06-17" });
+    expect(bare.querySelector(".langbar")).toBeNull();
   });
 });
 

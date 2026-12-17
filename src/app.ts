@@ -21,7 +21,7 @@ export function renderPage(config: SiteConfig, data: ActivityData): HTMLElement[
     children: [
       renderHero(config.hero),
       renderAbout(config.about, config.ui.sectionLabels.about),
-      renderTools(config.tools, config.ui.sectionLabels.tools),
+      renderTools(config.tools, config.ui.sectionLabels.tools, { shares: data.languages, since: data.languageSince }),
       renderActivity(config, data),
       renderWriting(config.posts, config.ui),
     ],

@@ -2,6 +2,8 @@ import { siteConfig } from "./config.js";
 import {
   contributionCells,
   contributionTotal,
+  languageShares,
+  languageSince,
   profileUrl,
   publicRepoCount,
   recentCommits,
@@ -27,4 +29,6 @@ export const seedGitHub: GitHubSummary = {
 export const seedActivity: ActivityData = {
   commits: recentCommits,
   github: seedGitHub,
+  languages: languageShares,
+  languageSince,
 };

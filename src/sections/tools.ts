@@ -1,5 +1,7 @@
 import { el, externalLink } from "../dom.js";
+import type { LanguageShare } from "../github/activity-types.js";
 import type { Tool, ToolsContent } from "../types.js";
+import { renderLanguageBar } from "./language-bar.js";
 import { renderSection } from "./shell.js";
 
 /**
@@ -24,12 +26,20 @@ export function renderToolList(tools: Tool[]): HTMLUListElement {
   });
 }
 
-/** Tools (`~/tools`): the intro beside the tool grid. */
-export function renderTools(tools: ToolsContent, label: string): HTMLElement {
+/** The baked language mix shown above the tools. */
+export interface LanguageMix {
+  shares: LanguageShare[];
+  /** Window start, `YYYY-MM-DD`. */
+  since: string;
+}
+
+/** Tools (`~/tools`): the intro beside the language bar and the tool grid. */
+export function renderTools(tools: ToolsContent, label: string, languages: LanguageMix): HTMLElement {
+  const bar = renderLanguageBar(languages.shares, languages.since, tools.languageCaption);
   return renderSection({
     id: "tools",
     label,
     aside: [el("p", { class: "section__intro", text: tools.intro })],
-    content: [renderToolList(tools.items)],
+    content: [...(bar ? [bar] : []), renderToolList(tools.items)],
   });
 }

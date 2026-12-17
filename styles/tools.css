@@ -1,9 +1,80 @@
 /*
  * Tools (`~/tools`, brief §4): the language bar and the tool grid.
  *
- * Markup (src/sections/tools.ts):
+ * Markup (src/sections/tools.ts, src/sections/language-bar.ts):
+ *   div.langbar > div.langbar__bar > span.langbar__seg--<lang>   (widths via CSSOM)
+ *               > ul.langbar__legend > li.langbar__key
+ *               > p.langbar__caption
  *   ul.tools > li.tools__item > a.tool > span.tool__name + span.tool__arrow
  */
+
+/* ---------------------------------------------------------- language bar -- */
+
+.langbar {
+  margin-bottom: 40px;
+}
+
+.langbar__bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+/* flex-grow (the share) is set per segment from data. */
+.langbar__seg {
+  flex: 0 1 0;
+  min-width: 2px;
+}
+
+.langbar__seg--typescript {
+  background: var(--ink);
+}
+
+.langbar__seg--python {
+  background: var(--accent);
+}
+
+.langbar__seg--css {
+  background: var(--lang-css);
+}
+
+.langbar__seg--other {
+  background: var(--chip-border);
+}
+
+.langbar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 14px;
+  color: var(--body);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.langbar__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.langbar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.langbar__pct {
+  color: var(--muted);
+}
+
+.langbar__caption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
 
 /* ------------------------------------------------------------- tool grid -- */
 
