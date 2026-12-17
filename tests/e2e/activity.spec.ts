@@ -12,7 +12,7 @@ test.describe("recent activity", () => {
   test("makes no runtime requests to the GitHub API", async ({ page }) => {
     const githubRequests: string[] = [];
     page.on("request", (request) => {
-      if (request.url().includes("api.github.com")) {
+      if (new URL(request.url()).hostname === "api.github.com") {
         githubRequests.push(request.url());
       }
     });

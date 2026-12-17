@@ -113,8 +113,8 @@ describe("renderPostPage", () => {
   });
 
   it("carries exactly one inline script and no CSP-blocked inline hooks", () => {
-    expect(html.match(/<script>/g)).toHaveLength(1);
-    expect(html.match(/<script/g)).toHaveLength(2); // + the same-origin header module
+    expect(html.match(/<script>/gi)).toHaveLength(1);
+    expect(html.match(/<script/gi)).toHaveLength(2); // + the same-origin header module
     expect(html).toContain(`<script>${THEME_BOOT_SCRIPT}</script>`);
     expect(html).not.toMatch(/\sstyle=/);
     expect(html).not.toMatch(/\son[a-z]+=/i);
@@ -145,8 +145,8 @@ describe("blog SEO + self-hosted fonts (build-supplied site context)", () => {
     expect(html).toContain('<meta property="og:image" content="https://charliecrane.dev/og.png" />');
     // Still exactly one inline script (blog pages carry no JSON-LD); the
     // only other script is the same-origin header module.
-    expect(html.match(/<script>/g)).toHaveLength(1);
-    expect(html.match(/<script /g)).toEqual(["<script "]);
+    expect(html.match(/<script>/gi)).toHaveLength(1);
+    expect(html.match(/<script /gi)).toEqual(["<script "]);
     expect(html).toContain('<script type="module" src="/dist/blog-main.js"></script>');
   });
 
