@@ -142,7 +142,7 @@ export interface ThemeToggleLabels {
 }
 
 /**
- * The small fixed strings — section labels, panel titles, button labels — that
+ * The small fixed strings — section labels, button labels — that
  * aren't part of a content list above but are still real, visible on-page copy.
  * They live here so every word the site renders is editable in this one file.
  *
@@ -218,7 +218,7 @@ export interface SiteConfig {
   identity: Identity;
   /** SEO/social metadata baked into index.html at build (single source of truth). */
   seo: SeoMeta;
-  /** Small fixed UI strings (section labels, panel titles, button labels). */
+  /** Small fixed UI strings (section labels, button labels). */
   ui: UiLabels;
   nav: NavItem[];
   socials: SocialLink[];

@@ -1,20 +1,32 @@
 /*
- * Interim styles for the Writing content, so it sits plainly inside the
- * section shell. The redesigned writing rows replace these.
+ * Writing (`~/writing`, brief §4): one link per post, no dividers.
+ *
+ * Markup (src/sections/writing.ts):
+ *   ul.posts > li > a.post > span.post__text (.post__title + .post__blurb)
+ *                          + span.post__meta
+ *   div.writing__soon                       (the empty state)
  */
 
-.post {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: baseline;
-  padding: 12px;
+.posts {
+  /* The rows' hover background bleeds 12px past the column, as in the design. */
   margin: 0 -12px;
+}
+
+.post {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: 14px 12px;
   border-radius: 4px;
 }
 
 .post:hover {
   background: var(--hover-row);
+}
+
+.post__text {
+  min-width: 0;
 }
 
 .post__title {
@@ -26,16 +38,28 @@
 
 .post__blurb {
   display: block;
+  margin-top: 2px;
   color: var(--muted);
   font-size: var(--text-small);
 }
 
 .post__meta {
+  flex: none;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-align: right;
   white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .post {
+    flex-direction: column;
+  }
+
+  .post__meta {
+    text-align: left;
+  }
 }
 
 .writing__soon {

@@ -31,9 +31,9 @@ export const siteConfig: SiteConfig = {
     person: { name: "Charlie Crane", jobTitle: "Senior Test Engineer" },
   },
   // Small fixed strings that head or label the sections. Everything the page
-  // says lives in this file — edit here to reword a section label, panel title
-  // or button. (Decorative glyphs like the blinking cursor stay in the render
-  // layer; see UiLabels in types.ts.)
+  // says lives in this file — edit here to reword a section label or button.
+  // (Decorative glyphs like the blinking cursor stay in the render layer; see
+  // UiLabels in types.ts.)
   ui: {
     contactCta: "Get in touch",
     themeToggle: { toDark: "Switch to dark mode", toLight: "Switch to light mode" },

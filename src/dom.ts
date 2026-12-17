@@ -50,18 +50,6 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, options: ElOpt
   return node;
 }
 
-/** Remove every child of `node`. Used before re-rendering a hydrated panel. */
-export function clear(node: Node): void {
-  while (node.firstChild) {
-    node.removeChild(node.firstChild);
-  }
-}
-
-/** Replace all children of `node` with `children`, in order. */
-export function replaceChildren(node: Element, children: ElChild[]): void {
-  node.replaceChildren(...children);
-}
-
 /**
  * Build an external-link anchor with the correct security rel. Any link that
  * opens a new tab must carry rel="noopener noreferrer" (tab-napping guard).

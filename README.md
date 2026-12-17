@@ -19,7 +19,9 @@ styles/tokens.css       Design tokens (light + dark) as CSS custom properties
 styles/base.css         Reset, typography, focus, view-transition rules
 styles/header.css       Header, nav, icon buttons, mobile menu
 styles/sections.css     Hero, the shared section shell + hover, about
-styles/content.css      Interim activity/writing content styles
+styles/tools.css        Tools: language bar and tool grid
+styles/activity.css     Activity: calendar, repo filter, commit list
+styles/writing.css      Writing rows
 styles/footer.css       Footer
 styles/blog.css         Blog post + index pages
 styles/fonts.css        @font-face for the self-hosted (same-origin) web fonts
@@ -29,19 +31,24 @@ src/
   posts.generated.ts    Blog manifest, generated from content/blog/*.md
   seed.ts               Activity data, read from the build-baked GitHub module
   dom.ts                Typed element helpers (el, linkTo, externalLink…)
-  time.ts               relativeTime() for git-log timestamps
+  time.ts               relativeTime() for commit ages
+  tools.generated.ts    Tool list, generated from content/tools.json
+  activity/             Pure Activity logic: calendar layout + wording, selectCommits
   theme.ts              ThemeController (localStorage + prefers-color-scheme)
   theme-reveal.ts       Circular View Transitions theme reveal (instant fallback)
   icons.ts              Inline SVG icons (Simple Icons marks + line icons)
   menu.ts               Mobile menu disclosure
   reporting.ts          Dependency-free client error/RUM reporting seam
   sections/             One render module per section (header, hero, shell, about,
-                        tools, git-log, github-panel, activity, writing, footer)
+                        tools, language-bar, activity, contribution-calendar,
+                        repo-filter, commit-list, writing, footer)
   app.ts                renderPage + mountApp/mountHeader (composition + wiring)
   main.ts               Entry point: builds real deps, calls mountApp
   blog-main.ts          Blog entry point: mounts the shared header
 content/
   blog/                 Authored posts in Markdown (+ _template.md) ← write here
+  tools.json            The curated Tools list ({name, url}), validated at build
+  activity-repos.json   The Activity repo filter, in display order
 static/                 Brand assets copied verbatim → public/ root
   favicon.svg, *.png, favicon.ico, og.png   icons + 1200×630 social card
   fonts/*.woff2         Self-hosted Geist + Geist Mono (variable, OFL.txt)
@@ -292,13 +299,13 @@ saved theme before first paint to avoid a flash.
 
 All hand-authored content lives in `src/config.ts`:
 
-- **GitHub account** — `identity.githubUsername` names the account (currently
-  `Charlie-C-1266`); `identity.githubHandle` is the displayed `@handle`.
+- **Tools** — edit `content/tools.json` (`{ "name", "url" }` per tool); the
+  build validates it and regenerates `src/tools.generated.ts`.
 - **Socials** — GitHub, LinkedIn and Portfolio & CV in `socials[]`.
-- **Copy** — `hero`, `about`, `tools` and `footer` hold the on-page wording.
+- **Copy** — `hero`, `about`, `tools`, `activity` and `footer` hold the on-page wording.
 - **UI strings** — every fixed on-page label (section labels like `~/writing`,
-  the "Get in touch" button, the theme-toggle text, the `github` panel title,
-  the "coming soon" placeholder) lives in `ui`, so there are no words
+  the "Get in touch" button, the theme-toggle text, the "coming soon"
+  placeholder) lives in `ui`, so there are no words
   hard-coded in the render layer to hunt down.
 - **Writing** — posts are authored as Markdown in `content/blog/` and generated
   at build time; see [Writing](#writing-the-blog). Remove the sample post

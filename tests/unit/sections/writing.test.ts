@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { renderComingSoon, renderPostRow, renderWriting } from "../../../src/sections/writing.js";
+import {
+  postMeta,
+  renderComingSoon,
+  renderPostList,
+  renderPostRow,
+  renderWriting,
+} from "../../../src/sections/writing.js";
 import { siteConfig } from "../../../src/config.js";
 import type { Post } from "../../../src/types.js";
 
@@ -12,18 +18,33 @@ const post: Post = {
 };
 
 describe("renderPostRow", () => {
-  it("renders the title, blurb and right-aligned meta", () => {
+  it("is one link holding the title, description and date · read time", () => {
     const row = renderPostRow(post);
-    expect(row.querySelector(".post__title")?.textContent).toBe(post.title);
-    expect(row.querySelector(".post__blurb")?.textContent).toBe(post.blurb);
-    expect(row.querySelector(".post__meta")?.textContent).toBe("Feb 20266 min");
+    expect(row.tagName).toBe("A");
+    expect(row.querySelectorAll("a")).toHaveLength(0);
+    expect(row.querySelector(".post__text .post__title")?.textContent).toBe(post.title);
+    expect(row.querySelector(".post__text .post__blurb")?.textContent).toBe(post.blurb);
+    expect(row.querySelector(".post__meta")?.textContent).toBe("Feb 2026 · 6 min");
     expect(row.getAttribute("href")).toBe("#");
+  });
+
+  it("formats the meta line", () => {
+    expect(postMeta(post)).toBe("Feb 2026 · 6 min");
   });
 
   it("is named by its content, so the blurb reaches screen readers", () => {
     const row = renderPostRow(post);
     expect(row.hasAttribute("aria-label")).toBe(false);
-    expect(row.textContent).toContain(`${post.title} ${post.blurb} `);
+    expect(row.textContent).toBe(`${post.title} ${post.blurb} Feb 2026 · 6 min`);
+  });
+});
+
+describe("renderPostList", () => {
+  it("is a list with a row per post", () => {
+    const list = renderPostList([post, post]);
+    expect(list.tagName).toBe("UL");
+    expect(list.getAttribute("data-testid")).toBe("post-list");
+    expect(list.querySelectorAll("li > a.post")).toHaveLength(2);
   });
 });
 

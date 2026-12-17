@@ -64,6 +64,11 @@ export function mountApp(options: MountOptions): void {
   const { root, config, activity, theme } = options;
   root.classList.add("app");
   root.replaceChildren(...renderPage(config, activity));
+  // On narrow screens the calendar scrolls inside its box: start at the newest weeks.
+  const calendar = root.querySelector<HTMLElement>(".cal-scroll");
+  if (calendar) {
+    calendar.scrollLeft = calendar.scrollWidth;
+  }
   const header = root.querySelector<HTMLElement>("header");
   if (header) {
     bindHeader(header, theme);

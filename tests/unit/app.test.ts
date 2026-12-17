@@ -62,6 +62,15 @@ describe("mountApp", () => {
     expect(menu?.getAttribute("aria-expanded")).toBe("true");
   });
 
+  it("starts the calendar scrolled to the newest weeks, and mounts without one", () => {
+    const root = document.createElement("div");
+    mountApp({ root, config: siteConfig, activity, theme: makeTheme() });
+    expect(root.querySelector(".cal-scroll")).not.toBeNull();
+    const bare = document.createElement("div");
+    mountApp({ root: bare, config: siteConfig, activity: activityFixture({ weeks: [] }), theme: makeTheme() });
+    expect(bare.querySelector(".cal-scroll")).toBeNull();
+  });
+
   it("still mounts when the rendered page has no header", () => {
     const root = document.createElement("div");
     const original = root.replaceChildren.bind(root);
