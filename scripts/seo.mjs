@@ -152,8 +152,8 @@ export function renderManifest(config) {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f3f2ec",
-    theme_color: "#181a1b",
+    background_color: "#F7F3E8",
+    theme_color: "#F7F3E8",
     icons: [
       { src: "/icon-192.png", type: "image/png", sizes: "192x192" },
       { src: "/icon-512.png", type: "image/png", sizes: "512x512" },

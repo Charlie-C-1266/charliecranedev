@@ -197,7 +197,8 @@ describe("renderManifest", () => {
     expect(manifest.name).toBe("Charlie Crane");
     expect(manifest.short_name).toBe("charliecrane");
     expect(manifest.description).toBe("Bristol-based senior test engineer.");
-    expect(manifest.theme_color).toBe("#181a1b");
+    expect(manifest.theme_color).toBe("#F7F3E8");
+    expect(manifest.background_color).toBe("#F7F3E8");
     expect(manifest.icons.map((i: any) => i.sizes)).toContain("512x512");
     expect(manifest.icons.some((i: any) => i.purpose === "maskable")).toBe(true);
   });

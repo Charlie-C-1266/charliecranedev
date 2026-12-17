@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { THEME_STORAGE_KEY } from "../../src/theme.js";
+import { LEGACY_THEME_STORAGE_KEY, THEME_COLORS, THEME_STORAGE_KEY } from "../../src/theme.js";
 
 // The deployed Content-Security-Policy (vercel.json) allows the single inline
 // boot script in index.html by its sha256 hash, not 'unsafe-inline'. If either
@@ -48,6 +48,14 @@ describe("Content-Security-Policy", () => {
     // This enforces the single source of truth: index.html must use the exact
     // key src/theme.ts defines, or theme persistence silently splits in two.
     expect(inlineBootScript()).toContain(`"${THEME_STORAGE_KEY}"`);
+    expect(inlineBootScript()).toContain(`"${LEGACY_THEME_STORAGE_KEY}"`);
+  });
+
+  it("sets the same theme-color values as the ThemeController, on the page's single meta", () => {
+    expect(inlineBootScript()).toContain(`"${THEME_COLORS.light}"`);
+    expect(inlineBootScript()).toContain(`"${THEME_COLORS.dark}"`);
+    expect(html.match(/<meta name="theme-color"/g)).toHaveLength(1);
+    expect(html).toContain('<meta name="color-scheme" content="light dark" />');
   });
 
   it("does not rely on 'unsafe-inline' for scripts or styles", () => {
