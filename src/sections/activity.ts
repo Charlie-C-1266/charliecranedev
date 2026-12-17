@@ -2,8 +2,9 @@ import { formatCount } from "../activity/calendar.js";
 import { selectCommits } from "../activity/commits.js";
 import { el, externalLink } from "../dom.js";
 import type { ActivityContent, ActivityData } from "../types.js";
-import { renderCommitList } from "./commit-list.js";
+import { fillCommitList, renderCommitList } from "./commit-list.js";
 import { renderContributionCalendar } from "./contribution-calendar.js";
+import { renderRepoFilter } from "./repo-filter.js";
 import { renderSection } from "./shell.js";
 
 /** The label column's aside: a small accent dot and "Live from GitHub". */
@@ -32,7 +33,10 @@ export function renderHeadline(data: ActivityData, content: ActivityContent): HT
   });
 }
 
-/** Activity (`~/activity`): the headline and status, the calendar and the commit list. */
+/**
+ * Activity (`~/activity`): the headline and status, the calendar, the repo
+ * filter and the commit list it drives, then the profile link.
+ */
 export function renderActivity(
   data: ActivityData,
   content: ActivityContent,
@@ -51,15 +55,15 @@ export function renderActivity(
   });
   const calendar = hasCalendar ? [renderContributionCalendar(data.weeks, data.contributionTotal, status, content)] : [];
 
+  const list = renderCommitList(selectCommits(data.commits, null), now);
+  const filter = renderRepoFilter(data.repos, { allRepos: content.allRepos, groupLabel: content.filterLabel }, (repo) =>
+    fillCommitList(list, selectCommits(data.commits, repo), now),
+  );
+
   return renderSection({
     id: "activity",
     label,
     aside: [renderLive(content)],
-    content: [
-      head,
-      ...calendar,
-      renderCommitList(selectCommits(data.commits, null), now),
-      externalLink(data.profileUrl, "activity__all", [content.viewAll]),
-    ],
+    content: [head, ...calendar, filter, list, externalLink(data.profileUrl, "activity__all", [content.viewAll])],
   });
 }

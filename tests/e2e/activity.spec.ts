@@ -6,7 +6,7 @@ test.describe("recent activity", () => {
     // The data is real and changes from build to build, so assert that it
     // renders rather than on specific values.
     await expect(page.getByTestId("commit-list").locator(".commit").first()).toBeVisible();
-    await expect(page.getByTestId("github-caption")).toContainText("repos");
+    await expect(page.getByTestId("activity-headline")).toContainText("public repos");
   });
 
   test("makes no runtime requests to the GitHub API", async ({ page }) => {
@@ -23,20 +23,18 @@ test.describe("recent activity", () => {
 
   test("renders a contribution grid that mirrors the baked calendar, never a placeholder", async ({ page }) => {
     await page.goto("/");
-    const heatmap = page.getByTestId("heatmap");
-    const cells = heatmap.locator(".heatmap__cell");
+    const section = page.getByTestId("section-activity");
+    const grid = section.getByTestId("contribution-grid");
     // Invariant (holds in both states, so the test survives a tokenless bake):
-    // the grid reflects the REAL baked calendar — it either collapses to zero
-    // cells (nothing baked) or renders one cell per real day; it is never the old
-    // fixed fabricated placeholder pattern. The `heatmap--empty` class and the
-    // cell count must agree, and populated cells carry a real "<n> on <date>".
-    const isEmpty = await heatmap.evaluate((el) => el.classList.contains("heatmap--empty"));
-    if (isEmpty) {
-      expect(await cells.count()).toBe(0);
-    } else {
-      expect(await cells.count()).toBeGreaterThan(0);
-      await expect(cells.first()).toBeVisible();
-      await expect(cells.first()).toHaveAttribute("title", /on \d{4}-\d{2}-\d{2}$/);
+    // the grid reflects the REAL baked calendar. Without one it is absent;
+    // with one it is 53 Sunday-first columns of 7, and every real day carries
+    // an ISO date.
+    if ((await grid.count()) === 0) {
+      await expect(section.getByTestId("contribution-status")).toHaveCount(0);
+      return;
     }
+    await expect(grid).toHaveAttribute("role", "img");
+    await expect(grid.locator(".cal__day")).toHaveCount(53 * 7);
+    await expect(grid.locator("[data-date]").first()).toHaveAttribute("data-date", /^\d{4}-\d{2}-\d{2}$/);
   });
 });

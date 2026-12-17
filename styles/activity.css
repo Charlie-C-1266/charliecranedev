@@ -123,6 +123,37 @@
   gap: 3px;
 }
 
+/* ------------------------------------------------------------ repo filter -- */
+
+.repo-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.repo-filter__chip {
+  min-height: var(--target);
+  padding: 0 16px;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--body2);
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+
+.repo-filter__chip:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.repo-filter__chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
 /* ----------------------------------------------------------- commit list -- */
 
 .commit-list {

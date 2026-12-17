@@ -53,6 +53,21 @@ describe("renderActivity", () => {
     expect(all?.getAttribute("href")).toBe("https://github.com/me");
   });
 
+  it("filters the commit list by repo and back", () => {
+    const fresh = renderActivity(activityFixture(), content, "~/activity", NOW);
+    const shas = (): string[] => [...fresh.querySelectorAll(".commit__sha")].map((s) => String(s.textContent));
+    const chip = (name: string) =>
+      [...fresh.querySelectorAll<HTMLButtonElement>('[data-testid="repo-filter"] button')].find(
+        (b) => b.textContent === name,
+      );
+    chip("PiLedger")?.click();
+    expect(shas()).toEqual(["bbbbbb", "cccccc"]);
+    chip("site")?.click();
+    expect(shas()).toEqual(["aaaaaa"]);
+    chip("All repos")?.click();
+    expect(shas()).toEqual(["aaaaaa", "bbbbbb", "cccccc"]);
+  });
+
   it("drops the calendar and status without baked weeks", () => {
     const bare = renderActivity(activityFixture({ weeks: [] }), content, "~/activity", NOW);
     expect(bare.querySelector('[data-testid="contribution-grid"]')).toBeNull();
