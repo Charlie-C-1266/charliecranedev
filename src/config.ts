@@ -1,5 +1,6 @@
 import type { SiteConfig } from "./types.js";
 import { generatedPosts } from "./posts.generated.js";
+import { generatedTools } from "./tools.generated.js";
 
 // The single source of hand-authored content and settings for the homepage.
 // Edit values here to change what the page says — the render layer never
@@ -97,10 +98,11 @@ export const siteConfig: SiteConfig = {
       { term: "Current Projects", detail: "PiLedger & Home Automation Tools" },
     ],
   },
-  // Tools band. The curated tool list and the language bar arrive in a later
-  // increment; for now the section carries its label and intro.
+  // Tools band. The tool list itself is curated in content/tools.json
+  // (validated and generated at build, see scripts/tools.mjs).
   tools: {
     intro: "What I'm reaching for most right now",
+    items: generatedTools,
   },
   // Generated from content/blog/*.md at build time (see scripts/blog.mjs).
   // Empty until a post exists — the writing section then shows "coming soon".

@@ -1,0 +1,14 @@
+[
+  { "name": "TypeScript", "url": "https://www.typescriptlang.org" },
+  { "name": "Python", "url": "https://www.python.org" },
+  { "name": "Playwright", "url": "https://playwright.dev" },
+  { "name": "pytest", "url": "https://docs.pytest.org" },
+  { "name": "Vitest", "url": "https://vitest.dev" },
+  { "name": "FastAPI", "url": "https://fastapi.tiangolo.com" },
+  { "name": "GitHub Actions", "url": "https://github.com/features/actions" },
+  { "name": "Docker", "url": "https://www.docker.com" },
+  { "name": "Proxmox", "url": "https://www.proxmox.com" },
+  { "name": "Terraform", "url": "https://developer.hashicorp.com/terraform" },
+  { "name": "Raspberry Pi", "url": "https://www.raspberrypi.com" },
+  { "name": "Tailscale", "url": "https://tailscale.com" }
+]

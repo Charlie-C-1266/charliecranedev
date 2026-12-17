@@ -55,10 +55,20 @@ export interface HeroContent {
   titleStop: string;
 }
 
-/** Tools section copy. */
+/** A curated tool, linked to its official site (content/tools.json). */
+export interface Tool {
+  /** Display name, e.g. "Playwright". */
+  name: string;
+  /** The tool's official site (https). */
+  url: string;
+}
+
+/** Tools section copy and the curated tool list. */
 export interface ToolsContent {
   /** Short intro under the section label. */
   intro: string;
+  /** The tools, in display order (generated from content/tools.json). */
+  items: Tool[];
 }
 
 /** A single labelled highlight row in the About section (term → detail). */

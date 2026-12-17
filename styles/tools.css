@@ -1,0 +1,72 @@
+/*
+ * Tools (`~/tools`, brief §4): the language bar and the tool grid.
+ *
+ * Markup (src/sections/tools.ts):
+ *   ul.tools > li.tools__item > a.tool > span.tool__name + span.tool__arrow
+ */
+
+/* ------------------------------------------------------------- tool grid -- */
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 4px 24px;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target);
+  color: var(--body);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.tool__arrow {
+  display: inline-block;
+  font-size: var(--text-label);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.tool:hover,
+.tool:focus-visible {
+  color: var(--accent);
+}
+
+.tool:hover .tool__arrow,
+.tool:focus-visible .tool__arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* Mobile: wrapping pill tags, the arrow always visible. */
+@media (max-width: 860px) {
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tool {
+    padding: 0 16px;
+    border: 1px solid var(--chip-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+  }
+
+  .tool__arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool__arrow {
+    transition: none;
+  }
+}
