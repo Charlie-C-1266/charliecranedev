@@ -4,17 +4,20 @@ import { siteConfig } from "../../src/config.js";
 describe("siteConfig", () => {
   it("provides the core identity fields", () => {
     const { identity } = siteConfig;
-    expect(identity.brand).toBe("testingcharlie");
-    expect(identity.email).toContain("@");
+    expect(identity.brand).toBe("charliecrane");
+    expect(identity.brandTld).toBe(".dev");
+    expect(identity.email).toBe("hello@charliecrane.dev");
     expect(identity.githubUsername).toBeTruthy();
     expect(identity.githubUrl).toMatch(/^https:\/\/github\.com\//);
   });
 
-  it("carries an SEO title; the meta description falls back to the hero brief", () => {
+  it("carries the charliecrane.dev SEO identity", () => {
     // The build injects these into index.html — keep them the single source.
-    expect(siteConfig.seo.title).toBeTruthy();
-    // description is intentionally omitted so the brief lives only in hero.lead.
-    expect(siteConfig.seo.description ?? siteConfig.hero.lead).toContain("Bristol");
+    expect(siteConfig.seo.title).toBe("Charlie Crane");
+    expect(siteConfig.seo.siteName).toBe("Charlie Crane");
+    expect(siteConfig.seo.siteUrl).toBe("https://charliecrane.dev");
+    expect(siteConfig.seo.person.name).toBe("Charlie Crane");
+    expect(siteConfig.seo.description).toContain("Bristol");
   });
 
   it("has the section content wired up", () => {

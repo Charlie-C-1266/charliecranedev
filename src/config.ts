@@ -7,31 +7,33 @@ import { generatedPosts } from "./posts.generated.js";
 // should be swapped for Charlie's real content over time.
 export const siteConfig: SiteConfig = {
   identity: {
-    brand: "testingcharlie",
-    brandTld: ".co.uk",
-    email: "hello@testingcharlie.co.uk",
+    brand: "charliecrane",
+    brandTld: ".dev",
+    email: "hello@charliecrane.dev",
     // Real GitHub account, used for the live API calls.
     githubUsername: "Charlie-C-1266",
     // Display handle shown in the GitHub panel (branding, not the API login).
-    githubHandle: "@testingcharlie",
+    githubHandle: "@Charlie-C-1266",
     githubUrl: "https://github.com/Charlie-C-1266",
     shellUser: "charlie",
     shellHost: "testing",
   },
   seo: {
-    title: "testingcharlie — Charlie · Senior Test Engineer",
-    // description omitted → the build reuses hero.lead below, so the "brief"
-    // sentence is authored in exactly one place.
-    siteUrl: "https://www.testingcharlie.co.uk",
+    title: "Charlie Crane",
+    siteName: "Charlie Crane",
+    description:
+      "Charlie Crane — Bristol-based senior test engineer. Test automation, CI/CD and DevOps: " +
+      "the tools I'm using, the projects I'm working on and the occasional write-up.",
+    siteUrl: "https://charliecrane.dev",
     image: {
       path: "/og.png",
-      alt: "testingcharlie — Charlie, senior test engineer. Automation, CI/CD and DevOps.",
+      alt: "Charlie Crane — senior test engineer. Test automation, CI/CD and DevOps.",
       width: 1200,
       height: 630,
       type: "image/png",
     },
     locale: "en_GB",
-    person: { name: "Charlie", jobTitle: "Senior Test Engineer" },
+    person: { name: "Charlie Crane", jobTitle: "Senior Test Engineer" },
   },
   // Small fixed strings that head or label the sections. Everything the page
   // says lives in this file — edit here to reword a prompt, panel title or
@@ -73,7 +75,7 @@ export const siteConfig: SiteConfig = {
     chips: [
       { label: "GitHub ↗", href: "https://github.com/Charlie-C-1266" },
       { label: "Portfolio ↗", href: "https://charlie-c-1266.github.io/my-portfolio/" },
-      { label: "hello@testingcharlie.co.uk", href: "mailto:hello@testingcharlie.co.uk" },
+      { label: "hello@charliecrane.dev", href: "mailto:hello@charliecrane.dev" },
     ],
   },
   pipeline: {
@@ -172,6 +174,6 @@ export const siteConfig: SiteConfig = {
   footer: {
     prompt: "charlie@testing:~$ ./say-hello.sh",
     titleLines: ["Let's ship something", "that doesn't break."],
-    email: "hello@testingcharlie.co.uk",
+    email: "hello@charliecrane.dev",
   },
 };

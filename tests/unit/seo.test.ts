@@ -16,21 +16,22 @@ import {
 function config(overrides = {}) {
   return {
     identity: {
-      brand: "testingcharlie",
-      brandTld: ".co.uk",
+      brand: "charliecrane",
+      brandTld: ".dev",
       githubUrl: "https://github.com/Charlie-C-1266",
     },
     socials: [
       { label: "GitHub", href: "https://github.com/Charlie-C-1266" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/charlie" },
     ],
-    hero: { lead: "Bristol-based senior test engineer." },
     seo: {
-      title: "testingcharlie — Charlie · Senior Test Engineer",
-      siteUrl: "https://www.testingcharlie.co.uk/", // trailing slash exercises the trim
+      title: "Charlie Crane",
+      siteName: "Charlie Crane",
+      description: "Bristol-based senior test engineer.",
+      siteUrl: "https://charliecrane.dev/", // trailing slash exercises the trim
       image: { path: "/og.png", alt: "Card & <alt>", width: 1200, height: 630, type: "image/png" },
       locale: "en_GB",
-      person: { name: "Charlie", jobTitle: "Senior Test Engineer" },
+      person: { name: "Charlie Crane", jobTitle: "Senior Test Engineer" },
       ...overrides,
     },
   };
@@ -53,16 +54,11 @@ describe("trimTrailingSlash / absoluteUrl", () => {
 describe("resolveSeo", () => {
   it("derives canonical, image URL, site name and description from one config", () => {
     const seo = resolveSeo(config());
-    expect(seo.siteUrl).toBe("https://www.testingcharlie.co.uk");
-    expect(seo.canonicalUrl).toBe("https://www.testingcharlie.co.uk/");
-    expect(seo.imageUrl).toBe("https://www.testingcharlie.co.uk/og.png");
-    expect(seo.siteName).toBe("testingcharlie.co.uk");
+    expect(seo.siteUrl).toBe("https://charliecrane.dev");
+    expect(seo.canonicalUrl).toBe("https://charliecrane.dev/");
+    expect(seo.imageUrl).toBe("https://charliecrane.dev/og.png");
+    expect(seo.siteName).toBe("Charlie Crane");
     expect(seo.description).toBe("Bristol-based senior test engineer.");
-  });
-
-  it("prefers an explicit seo.description over the hero brief", () => {
-    const seo = resolveSeo(config({ description: "Custom meta description." }));
-    expect(seo.description).toBe("Custom meta description.");
   });
 
   it("builds a de-duplicated sameAs from the profile and socials", () => {
@@ -77,26 +73,26 @@ describe("resolveSeo", () => {
 describe("renderSocialMeta", () => {
   const meta = renderSocialMeta({
     type: "website",
-    url: "https://www.testingcharlie.co.uk/",
-    title: "testingcharlie — Charlie",
+    url: "https://charliecrane.dev/",
+    title: "Charlie Crane",
     description: "Bristol-based senior test engineer.",
-    imageUrl: "https://www.testingcharlie.co.uk/og.png",
+    imageUrl: "https://charliecrane.dev/og.png",
     image: { alt: "Card & <alt>", width: 1200, height: 630, type: "image/png" },
-    siteName: "testingcharlie.co.uk",
+    siteName: "Charlie Crane",
     locale: "en_GB",
   });
 
   it("emits a canonical link and the core Open Graph tags", () => {
-    expect(meta).toContain('<link rel="canonical" href="https://www.testingcharlie.co.uk/" />');
+    expect(meta).toContain('<link rel="canonical" href="https://charliecrane.dev/" />');
     expect(meta).toContain('<meta property="og:type" content="website" />');
-    expect(meta).toContain('<meta property="og:url" content="https://www.testingcharlie.co.uk/" />');
-    expect(meta).toContain('<meta property="og:image" content="https://www.testingcharlie.co.uk/og.png" />');
+    expect(meta).toContain('<meta property="og:url" content="https://charliecrane.dev/" />');
+    expect(meta).toContain('<meta property="og:image" content="https://charliecrane.dev/og.png" />');
     expect(meta).toContain('<meta property="og:image:width" content="1200" />');
   });
 
   it("emits a large-image Twitter card", () => {
     expect(meta).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(meta).toContain('<meta name="twitter:image" content="https://www.testingcharlie.co.uk/og.png" />');
+    expect(meta).toContain('<meta name="twitter:image" content="https://charliecrane.dev/og.png" />');
   });
 
   it("HTML-escapes attribute values (e.g. the image alt)", () => {
@@ -106,13 +102,13 @@ describe("renderSocialMeta", () => {
 
 describe("renderJsonLd", () => {
   const html = renderJsonLd({
-    siteUrl: "https://www.testingcharlie.co.uk",
-    siteName: "testingcharlie.co.uk",
-    title: "testingcharlie — Charlie",
+    siteUrl: "https://charliecrane.dev",
+    siteName: "Charlie Crane",
+    title: "Charlie Crane",
     description: "Bristol-based senior test engineer.",
-    person: { name: "Charlie", jobTitle: "Senior Test Engineer" },
+    person: { name: "Charlie Crane", jobTitle: "Senior Test Engineer" },
     sameAs: ["https://github.com/Charlie-C-1266"],
-    imageUrl: "https://www.testingcharlie.co.uk/og.png",
+    imageUrl: "https://charliecrane.dev/og.png",
   });
 
   function parsedGraph(markup: string): any[] {
@@ -125,10 +121,10 @@ describe("renderJsonLd", () => {
     const graph = parsedGraph(html);
     const person = graph.find((n: any) => n["@type"] === "Person");
     const website = graph.find((n: any) => n["@type"] === "WebSite");
-    expect(person.name).toBe("Charlie");
+    expect(person.name).toBe("Charlie Crane");
     expect(person.jobTitle).toBe("Senior Test Engineer");
     expect(person.sameAs).toEqual(["https://github.com/Charlie-C-1266"]);
-    expect(website.url).toBe("https://www.testingcharlie.co.uk/");
+    expect(website.url).toBe("https://charliecrane.dev/");
     expect(website.publisher["@id"]).toBe(person["@id"]);
   });
 
@@ -165,15 +161,15 @@ describe("renderJsonLd", () => {
 
 describe("renderRobots", () => {
   it("allows everything and points at the sitemap (trailing slash trimmed)", () => {
-    const robots = renderRobots("https://www.testingcharlie.co.uk/");
+    const robots = renderRobots("https://charliecrane.dev/");
     expect(robots).toContain("User-agent: *");
     expect(robots).toContain("Allow: /");
-    expect(robots).toContain("Sitemap: https://www.testingcharlie.co.uk/sitemap.xml");
+    expect(robots).toContain("Sitemap: https://charliecrane.dev/sitemap.xml");
   });
 });
 
 describe("renderSitemap", () => {
-  const xml = renderSitemap("https://www.testingcharlie.co.uk", [
+  const xml = renderSitemap("https://charliecrane.dev", [
     { path: "/" },
     { path: "/blog" },
     { path: "/blog/flaky-tests", lastmod: "2026-07-18" },
@@ -182,15 +178,15 @@ describe("renderSitemap", () => {
 
   it("is a well-formed urlset with absolute locations", () => {
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
-    expect(xml).toContain("<loc>https://www.testingcharlie.co.uk/</loc>");
-    expect(xml).toContain("<loc>https://www.testingcharlie.co.uk/blog/flaky-tests</loc>");
+    expect(xml).toContain("<loc>https://charliecrane.dev/</loc>");
+    expect(xml).toContain("<loc>https://charliecrane.dev/blog/flaky-tests</loc>");
     expect(xml).toContain("<loc>https://external.example/x</loc>");
   });
 
   it("includes lastmod only when provided", () => {
     expect(xml).toContain("<lastmod>2026-07-18</lastmod>");
     // The homepage entry has no lastmod → its <url> block carries none.
-    const homeBlock = xml.slice(xml.indexOf("<loc>https://www.testingcharlie.co.uk/</loc>"));
+    const homeBlock = xml.slice(xml.indexOf("<loc>https://charliecrane.dev/</loc>"));
     expect(homeBlock.slice(0, homeBlock.indexOf("</url>"))).not.toContain("<lastmod>");
   });
 });
@@ -198,8 +194,8 @@ describe("renderSitemap", () => {
 describe("renderManifest", () => {
   it("emits installable PWA metadata from the config", () => {
     const manifest = JSON.parse(renderManifest(config()));
-    expect(manifest.name).toBe("testingcharlie.co.uk");
-    expect(manifest.short_name).toBe("testingcharlie");
+    expect(manifest.name).toBe("Charlie Crane");
+    expect(manifest.short_name).toBe("charliecrane");
     expect(manifest.description).toBe("Bristol-based senior test engineer.");
     expect(manifest.theme_color).toBe("#181a1b");
     expect(manifest.icons.map((i: any) => i.sizes)).toContain("512x512");

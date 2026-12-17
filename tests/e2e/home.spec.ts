@@ -36,22 +36,19 @@ test.describe("homepage", () => {
   test("bakes the SEO title + description into the served head from config", async ({ page }) => {
     // Proves the __SEO_*__ placeholders were replaced at build with the real
     // config values — the head is no longer a second hard-coded copy.
-    await expect(page).toHaveTitle(/testingcharlie/);
+    await expect(page).toHaveTitle("Charlie Crane");
     await expect(page.locator('head > meta[name="description"]')).toHaveAttribute(
       "content",
-      /^Bristol-based senior test engineer building/,
+      /^Charlie Crane — Bristol-based senior test engineer\./,
     );
   });
 
   test("exposes canonical, Open Graph and Twitter card metadata", async ({ page }) => {
-    await expect(page.locator('head > link[rel="canonical"]')).toHaveAttribute(
-      "href",
-      "https://www.testingcharlie.co.uk/",
-    );
-    await expect(page.locator('head > meta[property="og:title"]')).toHaveAttribute("content", /testingcharlie/);
+    await expect(page.locator('head > link[rel="canonical"]')).toHaveAttribute("href", "https://charliecrane.dev/");
+    await expect(page.locator('head > meta[property="og:title"]')).toHaveAttribute("content", "Charlie Crane");
     await expect(page.locator('head > meta[property="og:image"]')).toHaveAttribute(
       "content",
-      "https://www.testingcharlie.co.uk/og.png",
+      "https://charliecrane.dev/og.png",
     );
     await expect(page.locator('head > meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   });
@@ -61,6 +58,9 @@ test.describe("homepage", () => {
     const graph = JSON.parse(ld ?? "{}")["@graph"];
     const types = graph.map((node) => node["@type"]);
     expect(types).toEqual(expect.arrayContaining(["Person", "WebSite"]));
+    const person = graph.find((node) => node["@type"] === "Person");
+    expect(person.name).toBe("Charlie Crane");
+    expect(person.url).toBe("https://charliecrane.dev/");
   });
 
   test("self-hosts the fonts (no Google Fonts) and loads the display face", async ({ page }) => {

@@ -83,7 +83,7 @@ async function ogCardHtml() {
       <span class="pill">build: passing</span>
       <span>build <span class="sep">·</span> lint <span class="sep">·</span> test <span class="sep">·</span> deploy</span>
     </div>
-    <span class="domain">testingcharlie.co.uk</span>
+    <span class="domain">charliecrane.dev</span>
   </div>`;
 }
 

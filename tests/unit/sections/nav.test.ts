@@ -16,8 +16,8 @@ describe("renderThemeToggle", () => {
 describe("renderBrand", () => {
   it("shows the brand, faint tld and blinking cursor", () => {
     const brand = renderBrand(siteConfig.identity);
-    expect(brand.textContent).toBe("testingcharlie.co.uk_");
-    expect(brand.querySelector(".nav__brand-tld")?.textContent).toBe(".co.uk");
+    expect(brand.textContent).toBe("charliecrane.dev_");
+    expect(brand.querySelector(".nav__brand-tld")?.textContent).toBe(".dev");
     expect(brand.querySelector(".nav__cursor")?.textContent).toBe("_");
   });
 });

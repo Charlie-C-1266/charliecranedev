@@ -1,6 +1,8 @@
-# testingcharlie.co.uk
+# charliecrane.dev
 
-Personal site for **Charlie** — senior test engineer, automation & DevOps. A
+Personal site for **Charlie Crane** — senior test engineer, automation & DevOps,
+served at <https://charliecrane.dev> (the old `testingcharlie.co.uk` domain
+308-redirects here; see `vercel.json`). The repo is still called `testingcharlie`. A
 single-page portfolio in the _editorial-studio-meets-CI-dashboard_ style:
 confident display type with a test-engineer flavour (a live CI/CD pipeline
 strip, a `git log` panel, a GitHub contribution grid, coverage/flake stats and

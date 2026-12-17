@@ -1,7 +1,7 @@
 {
   "name": "testingcharlie",
   "version": "1.0.0",
-  "description": "Personal site for Charlie — senior test engineer. Editorial-studio meets CI dashboard.",
+  "description": "charliecrane.dev — personal site for Charlie Crane, Bristol-based senior test engineer: tools, GitHub activity and writing.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -36,7 +36,7 @@
     "typescript",
     "test-engineering"
   ],
-  "author": "Charlie",
+  "author": "Charlie Crane",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/Charlie-C-1266/testingcharlie/issues"

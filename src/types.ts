@@ -28,15 +28,15 @@ export interface ContactChip {
 
 /** Site identity and outbound links / settings the owner edits by hand. */
 export interface Identity {
-  /** Brand text, e.g. "testingcharlie". */
+  /** Brand text, e.g. "charliecrane". */
   brand: string;
-  /** Top-level domain suffix rendered faint, e.g. ".co.uk". */
+  /** Top-level domain suffix rendered faint, e.g. ".dev". */
   brandTld: string;
   /** Primary contact address (used for all `mailto:` links). */
   email: string;
   /** Real GitHub account used for the live API (e.g. "Charlie-C-1266"). */
   githubUsername: string;
-  /** Display handle shown in the GitHub panel (e.g. "@testingcharlie"). */
+  /** Display handle shown in the GitHub panel (e.g. "@Charlie-C-1266"). */
   githubHandle: string;
   /** Public GitHub profile URL. */
   githubUrl: string;
@@ -232,14 +232,13 @@ export interface SeoPerson {
 export interface SeoMeta {
   /** Document `<title>` and social title. */
   title: string;
-  /**
-   * `<meta name="description">`. Omit to reuse the hero lead (the on-page
-   * brief) so that sentence lives in exactly one place.
-   */
-  description?: string;
+  /** Site name for `og:site_name`, JSON-LD `WebSite.name` and the web manifest. */
+  siteName: string;
+  /** `<meta name="description">`, also used for social cards and JSON-LD. */
+  description: string;
   /**
    * Canonical production origin, no trailing slash, e.g.
-   * "https://www.testingcharlie.co.uk". Drives the canonical link, `og:url`,
+   * "https://charliecrane.dev". Drives the canonical link, `og:url`,
    * JSON-LD and the absolute URLs in robots.txt / sitemap.xml.
    */
   siteUrl: string;

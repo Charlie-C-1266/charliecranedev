@@ -175,7 +175,7 @@ function head(page, site) {
     : "";
   return `    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(page.title)} — testingcharlie</title>
+    <title>${escapeHtml(page.title)} — Charlie Crane</title>
     <meta name="description" content="${escapeHtml(page.description)}" />${social}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f2ec" />
@@ -214,7 +214,7 @@ ${head(page, site)}
   </head>
   <body class="post-page">
     <header class="post-topbar">
-      <a class="post-topbar__home" href="/">← testingcharlie</a>
+      <a class="post-topbar__home" href="/">← charliecrane.dev</a>
     </header>
     <main class="post" id="content">
       <article class="post__article">
@@ -249,7 +249,7 @@ export function renderBlogIndex(posts, site) {
   const page = {
     title: "Writing",
     socialTitle: "Writing",
-    description: "Notes on test engineering, automation and CI from Charlie.",
+    description: "Notes on test engineering, automation and CI from Charlie Crane.",
     path: "/blog",
     type: "website",
   };
@@ -260,7 +260,7 @@ ${head(page, site)}
   </head>
   <body class="post-page">
     <header class="post-topbar">
-      <a class="post-topbar__home" href="/">← testingcharlie</a>
+      <a class="post-topbar__home" href="/">← charliecrane.dev</a>
     </header>
     <main class="post" id="content">
       <p class="post__eyebrow">$ ~/writing</p>
