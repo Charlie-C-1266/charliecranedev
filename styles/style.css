@@ -1,5 +1,5 @@
 /*
- * Component styles for testingcharlie.co.uk (homepage, design option 3a).
+ * Component styles for charliecrane.dev (homepage).
  * Tokens live in tokens.css; this file only consumes them, so nothing here
  * hard-codes a themeable colour. Ordered top-to-bottom to match the page.
  */
@@ -109,37 +109,11 @@ button {
   font-family: var(--font-mono);
 }
 
-/* Shared "$ ~/section" prompt header. */
+/* Shared quiet "~/section" label that heads each section. */
 .prompt {
   font-family: var(--font-mono);
   font-size: 13px;
   color: var(--accent);
-}
-
-/* Signal-green pill used for CI/status chips ("✓ build", "✓ passing"…). */
-.pass {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--passbg);
-  color: var(--passink);
-  border: 1px solid var(--passbd);
-  border-radius: 8px;
-  padding: 6px 9px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.pass--md {
-  border-radius: 7px;
-  padding: 5px 9px;
-  font-size: 11.5px;
-}
-
-.pass--sm {
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 11px;
 }
 
 /* Dark-green contact/CTA chip. */
@@ -185,17 +159,6 @@ button {
 
 .dot--green {
   background: var(--dot-green);
-}
-
-/* Small pulsing status dot. */
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: inline-block;
-  flex: none;
-  animation: pulseDot 2.4s ease-in-out infinite;
 }
 
 /* --------------------------------------------------------------- nav (1) -- */
@@ -271,10 +234,6 @@ button {
 
 .hero {
   padding: 46px 44px 36px;
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 44px;
-  align-items: start;
 }
 
 .hero__kicker {
@@ -297,126 +256,9 @@ button {
   color: var(--accent);
 }
 
-.hero__lead {
-  font-size: 18.5px;
-  line-height: 1.55;
-  color: var(--muted);
-  margin-top: 22px;
-  max-width: 480px;
-}
-
-.hero__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-/* CI/CD pipeline panel. */
-.pipeline {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--hair);
-  border-radius: 14px;
-  padding: 22px;
-}
-
-/* Pinned to the panel's top-right corner, level with the first row of stages.
-   The stages row keeps room free on its right (see padding-right below), so
-   the stages wrap before they ever crowd the status. */
-.pipeline__status {
-  position: absolute;
-  top: 22px;
-  right: 14px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--astrong);
-}
-
-.pipeline__stages {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-right: 76px;
-  flex-wrap: wrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.pipeline__step {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pipeline__sep {
-  color: var(--faint);
-}
-
-.pipeline__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.stat {
-  background: var(--s2);
-  border: 1px solid var(--hair2);
-  border-radius: 10px;
-  padding: 12px 13px;
-}
-
-.stat__num {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.stat__num--accent {
-  color: var(--astrong);
-}
-
-.stat__label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted2);
-  margin-top: 3px;
-}
-
-/* ----------------------------------------------------------- marquee (3) -- */
-
-.marquee {
-  overflow: hidden;
-  background: var(--band);
-  color: var(--bandink);
-  padding: 14px 0;
-  white-space: nowrap;
-}
-
-.marquee__track {
-  display: inline-flex;
-  width: max-content;
-  animation: marqueeX 26s linear infinite;
-}
-
-.marquee__item {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 13.5px;
-  letter-spacing: 0.03em;
-}
-
-.marquee__sep {
-  color: var(--band-green);
-  margin: 0 20px;
+/* The short eyebrow replaces the full one on narrow viewports. */
+.hero__eyebrow--short {
+  display: none;
 }
 
 /* ------------------------------------------------------------- about (bio) -- */
@@ -476,142 +318,20 @@ button {
   color: var(--muted);
 }
 
-/* Portfolio hand-off link under the intro — the deeper CV lives off-site. */
-.about__cta {
-  display: inline-block;
-  margin-top: 22px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--astrong);
-  transition: color 0.15s ease;
-}
+/* ----------------------------------------------------------------- tools -- */
 
-.about__cta:hover,
-.about__cta:focus-visible {
-  color: var(--accent);
-}
-
-/* ---------------------------------------------------------- featured (4) -- */
-
-.featured {
-  padding: 48px 44px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 44px;
-  align-items: center;
+.tools {
+  padding: 44px;
   border-bottom: 1px solid var(--hair);
 }
 
-.featured__title {
-  font-size: 40px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-top: 14px;
-  line-height: 1.02;
+.tools .prompt {
+  margin-bottom: 10px;
 }
 
-.featured__body {
-  font-size: 16.5px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin-top: 18px;
-  max-width: 400px;
-}
-
-.featured__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.featured__actions {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-top: 22px;
-}
-
-.link {
+.tools__intro {
   font-size: 15px;
-  font-weight: 500;
-  color: var(--astrong);
-  transition: color 0.15s ease;
-}
-
-.link:hover,
-.link:focus-visible {
-  color: var(--accent);
-}
-
-.featured__meta {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted2);
-}
-
-/* Browser mockup. */
-.browser {
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--hair);
-}
-
-.browser__bar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 11px 14px;
-  background: var(--chrome);
-  border-bottom: 1px solid var(--hair);
-}
-
-.browser__url {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted2);
-  margin-left: 8px;
-}
-
-.browser__status {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--astrong);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.browser__body {
-  aspect-ratio: 16 / 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--stripea),
-    var(--stripea) 12px,
-    var(--stripeb) 12px,
-    var(--stripeb) 24px
-  );
-}
-
-.browser__shot {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.browser__shot-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted2);
-  background: var(--surface);
-  padding: 6px 11px;
-  border-radius: 6px;
-  border: 1px solid var(--hair);
+  color: var(--muted);
 }
 
 /* -------------------------------------------------- recent activity (5) -- */
@@ -795,65 +515,6 @@ button {
   color: var(--accent);
 }
 
-/* -------------------------------------------------------- more work (6) -- */
-
-.work {
-  padding: 44px;
-  border-bottom: 1px solid var(--hair);
-}
-
-.work .prompt {
-  margin-bottom: 22px;
-}
-
-.work__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 26px;
-}
-
-.project-card {
-  display: block;
-  background: var(--surface);
-  border: 1px solid var(--hair2);
-  border-radius: 12px;
-  padding: 26px;
-  color: inherit;
-  transition: border-color 0.15s ease;
-}
-
-.project-card:hover,
-.project-card:focus-visible {
-  border-color: var(--accent);
-}
-
-.project-card__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.project-card__title {
-  font-size: 25px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.project-card__desc {
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--muted);
-  margin-top: 12px;
-}
-
-.project-card__meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--faint);
-  margin-top: 16px;
-}
-
 /* ---------------------------------------------------------- writing (7) -- */
 
 .writing {
@@ -935,13 +596,6 @@ button {
   padding: 62px 44px;
 }
 
-.site-footer__prompt {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--band-green);
-  letter-spacing: 0.05em;
-}
-
 .site-footer__title {
   font-size: 50px;
   font-weight: 700;
@@ -1003,25 +657,6 @@ button {
   }
 }
 
-@keyframes marqueeX {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes pulseDot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
 @keyframes blink {
   0%,
   49% {
@@ -1036,10 +671,7 @@ button {
 /* ----------------------------------------------------------- responsive -- */
 
 @media (max-width: 900px) {
-  .hero,
-  .featured,
   .activity__grid,
-  .work__grid,
   .about__grid {
     grid-template-columns: 1fr;
   }
@@ -1052,17 +684,12 @@ button {
     font-size: clamp(44px, 12vw, 82px);
   }
 
-  .featured,
+  .tools,
   .activity,
-  .work,
   .writing,
   .about {
     padding-left: 32px;
     padding-right: 32px;
-  }
-
-  .featured__title {
-    font-size: clamp(32px, 8vw, 40px);
   }
 }
 
@@ -1083,9 +710,16 @@ button {
     padding: 32px 24px 24px;
   }
 
-  .featured,
+  .hero__eyebrow--long {
+    display: none;
+  }
+
+  .hero__eyebrow--short {
+    display: inline;
+  }
+
+  .tools,
   .activity,
-  .work,
   .writing,
   .about {
     padding-top: 32px;
@@ -1109,8 +743,6 @@ button {
   }
 
   .app,
-  .marquee__track,
-  .status-dot,
   .nav__cursor,
   .writing__cursor {
     animation: none !important;

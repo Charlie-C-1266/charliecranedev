@@ -14,14 +14,8 @@ export interface NavItem {
   href: string;
 }
 
-/** A social link in the footer. */
+/** A social link (GitHub, LinkedIn, Portfolio & CV). */
 export interface SocialLink {
-  label: string;
-  href: string;
-}
-
-/** A mono chip such as "GitHub ↗" or a `mailto:` contact. */
-export interface ContactChip {
   label: string;
   href: string;
 }
@@ -46,62 +40,22 @@ export interface Identity {
   shellHost: string;
 }
 
-/** Hero (section 2) editorial content. */
+/** Hero editorial content. */
 export interface HeroContent {
-  kicker: string;
-  /** Title split across lines; a trailing accent "." is added by the renderer. */
-  titleLines: string[];
-  lead: string;
-  chips: ContactChip[];
+  /** Mono line above the headline. */
+  eyebrow: string;
+  /** Shorter eyebrow for narrow (mobile) viewports. */
+  eyebrowShort: string;
+  /** Headline text without its trailing full stop. */
+  title: string;
+  /** Trailing full stop, rendered separately in the accent colour. */
+  titleStop: string;
 }
 
-/** A single CI stat chip in the pipeline panel. */
-export interface CiStat {
-  value: string;
-  label: string;
-  /** When true the number is rendered in the strong-green accent colour. */
-  emphasis?: boolean;
-}
-
-/** CI/CD pipeline panel content. */
-export interface PipelineContent {
-  /** Stage labels, all treated as passing, e.g. ["build","lint","test","deploy"]. */
-  stages: string[];
-  stats: CiStat[];
-}
-
-/** Striped-placeholder / real screenshot for the featured browser mockup. */
-export interface Screenshot {
-  /** Real image URL. When omitted the striped placeholder + label is shown. */
-  src?: string;
-  alt: string;
-  /** Label shown inside the placeholder when no `src` is set. */
-  placeholder: string;
-}
-
-/** Featured project (section 4). */
-export interface FeaturedProject {
-  prompt: string;
-  titleLines: string[];
-  url: string;
-  urlLabel: string;
-  ciLabel: string;
-  body: string;
-  /** Metric labels without the leading check glyph, e.g. "214 tests". */
-  pills: string[];
-  actionLabel: string;
-  meta: string;
-  screenshot: Screenshot;
-}
-
-/** A secondary project card (section 6). */
-export interface WorkProject {
-  name: string;
-  description: string;
-  /** Tech + year meta, e.g. "Node · Playwright · 2024". */
-  meta: string;
-  url: string;
-  passing: boolean;
+/** Tools section copy. */
+export interface ToolsContent {
+  /** Short intro under the section label. */
+  intro: string;
 }
 
 /** A single labelled highlight row in the About section (term → detail). */
@@ -113,27 +67,19 @@ export interface AboutHighlight {
 }
 
 /**
- * About section: a short bio that the nav "about" link targets. Kept
- * deliberately compact — a couple of intro sentences plus a few labelled
- * highlights (specialisms, tools, current work). The full career history lives
- * on the portfolio site, linked via `cta`.
+ * About section: a short bio paragraph plus a few labelled highlights
+ * (focus, toolbox, current projects).
  */
 export interface AboutContent {
   /** Section headline, e.g. "About". */
   heading: string;
-  /** Intro paragraphs — a couple of short sentences, rendered one `<p>` each. */
-  lead: string[];
-  /**
-   * Optional call-to-action link shown under the intro — e.g. a pointer to the
-   * portfolio for the full career history / CV. Rendered as an anchor; an
-   * off-site href opens in a new tab with the safe rel (see {@link linkTo}).
-   */
-  cta?: { label: string; href: string };
-  /** Punchy labelled highlights shown alongside the intro. */
+  /** The bio paragraph. */
+  lead: string;
+  /** Labelled highlights shown alongside the paragraph. */
   highlights: AboutHighlight[];
 }
 
-/** A writing entry (section 7). */
+/** A writing entry. */
 export interface Post {
   title: string;
   blurb: string;
@@ -144,10 +90,10 @@ export interface Post {
   url: string;
 }
 
-/** Footer CTA (section 8). */
+/** Footer CTA. */
 export interface FooterContent {
-  prompt: string;
-  titleLines: string[];
+  /** Footer headline. */
+  title: string;
   email: string;
 }
 
@@ -160,52 +106,45 @@ export interface ThemeToggleLabels {
 }
 
 /**
- * The small fixed strings — section prompts, panel titles, button labels — that
+ * The small fixed strings — section labels, panel titles, button labels — that
  * aren't part of a content list above but are still real, visible on-page copy.
  * They live here so every word the site renders is editable in this one file.
  *
- * Purely decorative glyphs (the ✓ marquee separators, the › pipeline arrows,
- * the blinking `_` cursors, the traffic-light dots) stay in the render layer,
- * and so do the invisible ARIA labels — those are structural accessibility
- * semantics rather than copy an author would want to reword.
+ * Purely decorative glyphs (the blinking `_` cursors, the traffic-light dots)
+ * stay in the render layer, and so do the invisible ARIA labels — those are
+ * structural accessibility semantics rather than copy an author would want to
+ * reword.
  */
 export interface UiLabels {
-  /** Nav contact chip, e.g. "get in touch". */
+  /** Header contact button, e.g. "Get in touch". */
   contactCta: string;
   /** Theme-toggle labels; each names the action a click performs. */
   themeToggle: ThemeToggleLabels;
-  /** The mono "$ ~/…" prompt line that heads each band. */
-  prompts: {
-    /** Recent-activity section, e.g. "$ ~/recent-activity". */
-    recentActivity: string;
-    /** About section, e.g. "$ ~/about". */
+  /** The quiet mono `~/section` label that heads each section. */
+  sectionLabels: {
+    /** About section, e.g. "~/about". */
     about: string;
-    /** Work section, e.g. "$ ~/work" (matches the nav "work" link). */
-    work: string;
-    /** Writing section, e.g. "$ ~/writing". */
+    /** Tools section, e.g. "~/tools". */
+    tools: string;
+    /** Activity section, e.g. "~/activity". */
+    activity: string;
+    /** Writing section, e.g. "~/writing". */
     writing: string;
   };
-  /** CI/CD pipeline panel (hero, right column). */
-  pipeline: {
-    /** Status word beside the green dot, e.g. "passing". */
-    status: string;
-  };
-  /** GitHub panel (recent-activity, right column). */
+  /** GitHub panel (activity section). */
   github: {
     /** Panel heading, e.g. "github". */
     title: string;
     /** Profile link label, e.g. "view profile →". */
     profileLink: string;
   };
-  /** git-log terminal (recent-activity, left column). */
+  /** git-log list (activity section). */
   terminal: {
     /** Command echoed in the title bar, e.g. "git log --oneline". */
     command: string;
     /** Branch chip, e.g. "main ✓". */
     branch: string;
   };
-  /** Word in the "✓ passing" project-card pill (the ✓ is added by the render layer). */
-  passing: string;
   /** Placeholder shown in the writing section when there are no posts yet. */
   writingEmpty: string;
 }
@@ -255,18 +194,13 @@ export interface SiteConfig {
   identity: Identity;
   /** SEO/social metadata baked into index.html at build (single source of truth). */
   seo: SeoMeta;
-  /** Small fixed UI strings (prompts, panel titles, button labels). */
+  /** Small fixed UI strings (section labels, panel titles, button labels). */
   ui: UiLabels;
   nav: NavItem[];
   socials: SocialLink[];
   hero: HeroContent;
-  pipeline: PipelineContent;
-  /** Marquee keywords (section 3), rendered twice for a seamless loop. */
-  marqueeKeywords: string[];
-  /** About / bio band; the nav "about" link scrolls here. */
   about: AboutContent;
-  featured: FeaturedProject;
-  work: WorkProject[];
+  tools: ToolsContent;
   posts: Post[];
   footer: FooterContent;
 }

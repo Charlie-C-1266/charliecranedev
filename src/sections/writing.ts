@@ -32,12 +32,12 @@ export function renderComingSoon(label: string): HTMLElement {
   });
 }
 
-/** Writing section (7): a list of post rows, or the empty placeholder when empty. */
+/** Writing section: a list of post rows, or the empty placeholder when empty. */
 export function renderWriting(posts: Post[], ui: UiLabels): HTMLElement {
   const body: ElChild[] = posts.length > 0 ? posts.map(renderPostRow) : [renderComingSoon(ui.writingEmpty)];
   return el("section", {
     class: "writing",
     attrs: { id: "writing", "aria-label": "Writing" },
-    children: [el("div", { class: "prompt", text: ui.prompts.writing }), ...body],
+    children: [el("div", { class: "prompt", text: ui.sectionLabels.writing }), ...body],
   });
 }

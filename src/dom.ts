@@ -108,15 +108,3 @@ export function linkTo(
     children,
   });
 }
-
-/** Turn `["a", "b"]` into `["a", <br>, "b"]` for multi-line headings. */
-export function multiline(lines: string[]): ElChild[] {
-  const children: ElChild[] = [];
-  lines.forEach((line, index) => {
-    if (index > 0) {
-      children.push(el("br"));
-    }
-    children.push(line);
-  });
-  return children;
-}

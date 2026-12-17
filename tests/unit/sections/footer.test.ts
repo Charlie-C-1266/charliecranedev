@@ -9,14 +9,17 @@ describe("renderFooter", () => {
     expect(footer.getAttribute("id")).toBe("contact");
 
     const email = footer.querySelector(".site-footer__email");
-    expect(email?.getAttribute("href")).toBe(`mailto:${siteConfig.footer.email}`);
+    expect(email?.getAttribute("href")).toBe("mailto:hello@charliecrane.dev");
+    expect(email?.textContent).toBe("hello@charliecrane.dev");
 
-    expect(footer.querySelectorAll(".social")).toHaveLength(siteConfig.socials.length);
-    expect(footer.querySelector(".site-footer__prompt")?.textContent).toBe(siteConfig.footer.prompt);
+    const socials = [...footer.querySelectorAll(".social")].map((link) => link.textContent);
+    expect(socials).toEqual(["GitHub", "LinkedIn", "Portfolio & CV"]);
   });
 
-  it("renders the headline across two lines", () => {
+  it("renders the headline with no terminal prompt", () => {
     const footer = renderFooter(siteConfig);
-    expect(footer.querySelectorAll(".site-footer__title br")).toHaveLength(siteConfig.footer.titleLines.length - 1);
+    expect(footer.querySelector(".site-footer__title")?.textContent).toBe("Let's automate the boring bits.");
+    expect(footer.textContent).not.toContain("$");
+    expect(footer.textContent).not.toContain("say-hello");
   });
 });

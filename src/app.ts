@@ -3,27 +3,23 @@ import type { ErrorReporter } from "./reporting.js";
 import type { ThemeController } from "./theme.js";
 import type { ActivityData, SiteConfig } from "./types.js";
 import { renderActivity } from "./sections/activity.js";
-import { renderFeatured } from "./sections/featured.js";
 import { renderFooter } from "./sections/footer.js";
 import { updateCommitList } from "./sections/git-log.js";
 import { renderAbout } from "./sections/about.js";
 import { updateGitHubPanel } from "./sections/github-panel.js";
 import { renderHero } from "./sections/hero.js";
-import { renderMarquee } from "./sections/marquee.js";
 import { renderNav } from "./sections/nav.js";
-import { renderWork } from "./sections/work.js";
+import { renderTools } from "./sections/tools.js";
 import { renderWriting } from "./sections/writing.js";
 
 /** Build every section, top-to-bottom, from config + initial activity data. */
 export function renderPage(config: SiteConfig, data: ActivityData): HTMLElement[] {
   return [
     renderNav(config),
-    renderHero(config),
-    renderMarquee(config.marqueeKeywords),
-    renderAbout(config.about, config.ui.prompts.about),
-    renderFeatured(config.featured),
+    renderHero(config.hero),
+    renderAbout(config.about, config.ui.sectionLabels.about),
+    renderTools(config.tools, config.ui.sectionLabels.tools),
     renderActivity(config, data),
-    renderWork(config.work, config.ui),
     renderWriting(config.posts, config.ui),
     renderFooter(config),
   ];

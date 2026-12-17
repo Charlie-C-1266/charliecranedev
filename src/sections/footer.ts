@@ -1,7 +1,7 @@
-import { el, linkTo, multiline } from "../dom.js";
+import { el, linkTo } from "../dom.js";
 import type { SiteConfig } from "../types.js";
 
-/** Footer CTA band (section 8): prompt, big headline, email + socials. */
+/** Footer CTA band: headline, email + socials. */
 export function renderFooter(config: SiteConfig): HTMLElement {
   const { footer, socials } = config;
 
@@ -19,8 +19,7 @@ export function renderFooter(config: SiteConfig): HTMLElement {
   const inner = el("div", {
     class: "wrap site-footer__inner",
     children: [
-      el("div", { class: "site-footer__prompt", text: footer.prompt }),
-      el("h2", { class: "site-footer__title", children: multiline(footer.titleLines) }),
+      el("h2", { class: "site-footer__title", text: footer.title }),
       el("div", { class: "site-footer__row", children: [email, socialLinks] }),
     ],
   });

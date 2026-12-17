@@ -29,7 +29,8 @@ describe("renderNav", () => {
     expect(nav.querySelector(".status-dot")).toBeNull();
     expect(nav.textContent).not.toContain("build");
     const links = [...nav.querySelectorAll(".nav__link")];
-    expect(links.map((link) => link.textContent)).toEqual(siteConfig.nav.map((item) => item.label));
+    expect(links.map((link) => link.textContent)).toEqual(["Tools", "Activity", "Writing"]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["#tools", "#activity", "#writing"]);
     expect(nav.querySelector('[data-testid="theme-toggle"]')).not.toBeNull();
 
     const contact = nav.querySelector(".chip");

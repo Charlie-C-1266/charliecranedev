@@ -3,10 +3,9 @@
 Personal site for **Charlie Crane** — senior test engineer, automation & DevOps,
 served at <https://charliecrane.dev> (the old `testingcharlie.co.uk` domain
 308-redirects here; see `vercel.json`). The repo is still called `testingcharlie`. A
-single-page portfolio in the _editorial-studio-meets-CI-dashboard_ style:
-confident display type with a test-engineer flavour (a live CI/CD pipeline
-strip, a `git log` panel, a GitHub contribution grid, coverage/flake stats and
-passing badges). Ships with a light/dark theme toggle.
+single page with a short bio, the tools I'm using, real GitHub activity (a
+`git log` panel and a contribution grid baked at build time) and the blog.
+Ships with a light/dark theme toggle.
 
 Built with plain HTML, CSS and TypeScript — no framework, no bundler. The
 TypeScript compiles with `tsc` to `dist/` and the page renders itself from a
@@ -24,7 +23,7 @@ src/
   config.ts             Hand-authored content + settings  ← edit this
   posts.generated.ts    Blog manifest, generated from content/blog/*.md
   seed.ts               Fallback/first-paint data for the live panels
-  dom.ts                Typed element helpers (el, linkTo, multiline…)
+  dom.ts                Typed element helpers (el, linkTo, externalLink…)
   time.ts               relativeTime() for git-log timestamps
   theme.ts              ThemeController (localStorage + prefers-color-scheme)
   reporting.ts          Dependency-free client error/RUM reporting seam
@@ -33,16 +32,14 @@ src/
     client.ts           GitHubClient — injectable fetch, no token required
     mappers.ts          Pure API→domain mappers (commits, heat levels)
   data-source.ts        LiveDataSource — live GitHub with seed fallback
-  sections/             One render module per section (nav, hero, pipeline,
-                        marquee, featured, git-log, github-panel, activity,
-                        work, writing, footer, chrome)
+  sections/             One render module per section (nav, hero, about, tools,
+                        git-log, github-panel, activity, writing, footer, chrome)
   app.ts                renderPage + mountApp (composition + hydration)
   main.ts               Entry point: builds real deps, calls mountApp
 content/
   blog/                 Authored posts in Markdown (+ _template.md) ← write here
 static/                 Brand assets copied verbatim → public/ root
   favicon.svg, *.png, favicon.ico, og.png   icons + 1200×630 social card
-  caniaffordthat.png    Featured-project screenshot (npm run gen:screenshot)
   fonts/*.woff2         Self-hosted Space Grotesk + JetBrains Mono (variable)
 scripts/
   blog.mjs              Build-time blog engine (Markdown → HTML, manifest)
@@ -50,7 +47,6 @@ scripts/
   build-site.mjs        Assembles the deployable bundle → public/
   seo.mjs               SEO/social generators (OG, JSON-LD, robots, sitemap)
   gen-assets.mjs        Regenerate favicons + OG card (npm run gen:assets)
-  gen-screenshot.mjs    Bake the featured-site screenshot (npm run gen:screenshot)
 tests/
   unit/                 Vitest (jsdom) — render fns, theme, client, mappers, CSP, blog
   e2e/                  Playwright — theme, hydration, responsive, a11y, blog
@@ -293,21 +289,16 @@ saved theme before first paint to avoid a flash.
 
 ## Making it yours
 
-Everything below is placeholder content from the design handoff — edit
-`src/config.ts` (and add assets) to replace it:
+All hand-authored content lives in `src/config.ts`:
 
 - **GitHub account** — `identity.githubUsername` drives the live API (currently
   `Charlie-C-1266`); `identity.githubHandle` is the displayed `@handle`.
-- **Socials** — a real LinkedIn URL in `socials[]`.
-- **Featured screenshot** — `featured.screenshot.src` points at
-  `/caniaffordthat.png`, baked from the live site by `npm run gen:screenshot`
-  into `static/`. Re-run it after the featured site's design changes; clear
-  `src` to fall back to the striped placeholder.
-- **Projects** — `work[]`.
-- **UI strings** — every fixed on-page label (section prompts like `$ ~/writing`,
-  the "get in touch" button, the theme-toggle text, the pipeline status /
-  `github` panel title, the "coming soon" placeholder) lives in `ui`, so there
-  are no words hard-coded in the render layer to hunt down.
+- **Socials** — GitHub, LinkedIn and Portfolio & CV in `socials[]`.
+- **Copy** — `hero`, `about`, `tools` and `footer` hold the on-page wording.
+- **UI strings** — every fixed on-page label (section labels like `~/writing`,
+  the "Get in touch" button, the theme-toggle text, the `github` panel title,
+  the "coming soon" placeholder) lives in `ui`, so there are no words
+  hard-coded in the render layer to hunt down.
 - **Writing** — posts are authored as Markdown in `content/blog/` and generated
   at build time; see [Writing](#writing-the-blog). Remove the sample post
   (`content/blog/2026-07-17-hello-world.md`) once you publish a real one.

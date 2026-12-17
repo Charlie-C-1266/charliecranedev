@@ -29,9 +29,9 @@ test.describe("accessibility basics", () => {
   test("content links are named by their visible text (WCAG 2.5.3)", async ({ page }) => {
     // Label in Name, checked directly rather than via axe (whose rule was
     // experimental before 4.14): an aria-label that drops visible text, such as
-    // a card's description or a post's blurb, or text that runs together
+    // a post's blurb, or text that runs together
     // without spaces fails here.
-    for (const selector of [".commit", ".project-card", ".post"]) {
+    for (const selector of [".commit", ".post"]) {
       const links = page.locator(selector);
       await expect(links.first()).toBeVisible();
       for (const link of await links.all()) {
@@ -72,9 +72,8 @@ test.describe("accessibility basics", () => {
   test("sections are individually labelled for screen readers", async ({ page }) => {
     await expect(page.locator("#intro")).toHaveAttribute("aria-label", "Introduction");
     await expect(page.locator("#about")).toHaveAttribute("aria-label", "About");
-    await expect(page.locator("#featured")).toHaveAttribute("aria-label", "Featured project");
+    await expect(page.locator("#tools")).toHaveAttribute("aria-label", "Tools");
     await expect(page.locator("#activity")).toHaveAttribute("aria-label", "Recent activity");
-    await expect(page.locator("#work")).toHaveAttribute("aria-label", "Work");
     await expect(page.locator("#writing")).toHaveAttribute("aria-label", "Writing");
   });
 });

@@ -218,7 +218,7 @@ ${head(page, site)}
     </header>
     <main class="post" id="content">
       <article class="post__article">
-        <p class="post__eyebrow">$ ~/writing</p>
+        <p class="post__eyebrow">~/writing</p>
         <h1 class="post__title">${escapeHtml(post.title)}</h1>
         <p class="post__meta">${escapeHtml(post.dateDisplay)} · ${escapeHtml(post.readingTime)}</p>
 ${post.bodyHtml}
@@ -263,7 +263,7 @@ ${head(page, site)}
       <a class="post-topbar__home" href="/">← charliecrane.dev</a>
     </header>
     <main class="post" id="content">
-      <p class="post__eyebrow">$ ~/writing</p>
+      <p class="post__eyebrow">~/writing</p>
       <h1 class="post__title">Writing</h1>
       <div class="post-list">
 ${rows}

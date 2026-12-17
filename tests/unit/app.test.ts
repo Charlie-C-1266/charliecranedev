@@ -30,9 +30,17 @@ function fixedSource(overrides: Partial<DataSource> = {}): DataSource {
 }
 
 describe("renderPage", () => {
-  it("builds all nine sections in order", () => {
+  it("builds the header, five sections and the footer in order", () => {
     const sections = renderPage(siteConfig, seedActivity);
-    expect(sections).toHaveLength(9);
+    expect(sections.map((section) => section.id)).toEqual([
+      "",
+      "intro",
+      "about",
+      "tools",
+      "activity",
+      "writing",
+      "contact",
+    ]);
     expect(sections[0]?.tagName).toBe("HEADER");
     expect(sections.at(-1)?.tagName).toBe("FOOTER");
   });

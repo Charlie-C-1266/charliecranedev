@@ -22,12 +22,9 @@ describe("siteConfig", () => {
 
   it("has the section content wired up", () => {
     expect(siteConfig.nav.length).toBeGreaterThan(0);
-    expect(siteConfig.pipeline.stages).toContain("build");
-    expect(siteConfig.pipeline.stats).toHaveLength(3);
-    expect(siteConfig.marqueeKeywords.length).toBeGreaterThan(0);
     expect(siteConfig.about.lead.length).toBeGreaterThan(0);
     expect(siteConfig.about.highlights.length).toBeGreaterThan(0);
-    expect(siteConfig.work.length).toBeGreaterThan(0);
+    expect(siteConfig.tools.intro).toBeTruthy();
     expect(siteConfig.socials.length).toBeGreaterThan(0);
   });
 
@@ -42,35 +39,45 @@ describe("siteConfig", () => {
     }
   });
 
-  it("lists GitHub and LinkedIn socials but not Mastodon", () => {
-    const labels = siteConfig.socials.map((social) => social.label);
-    expect(labels).toContain("GitHub");
-    expect(labels).toContain("LinkedIn");
-    expect(labels).not.toContain("Mastodon");
+  it("lists GitHub, LinkedIn and the portfolio as socials", () => {
+    expect(siteConfig.socials).toEqual([
+      { label: "GitHub", href: "https://github.com/Charlie-C-1266" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/charlie2706/" },
+      { label: "Portfolio & CV", href: "https://charlie-c-1266.github.io/my-portfolio/" },
+    ]);
   });
 
-  it("centralises the fixed UI strings (prompts, panel titles, labels)", () => {
+  it("holds the hero copy without a lead paragraph or chips", () => {
+    expect(siteConfig.hero).toEqual({
+      eyebrow: "Senior Test Engineer · Test Automation & DevOps · Bristol, UK",
+      eyebrowShort: "Senior Test Engineer · Bristol, UK",
+      title: "I write tests that run themselves",
+      titleStop: ".",
+    });
+  });
+
+  it("centralises the fixed UI strings (section labels, panel titles, labels)", () => {
     const { ui } = siteConfig;
     expect(ui.contactCta).toBeTruthy();
     expect(ui.themeToggle.toDark).toBeTruthy();
     expect(ui.themeToggle.toLight).toBeTruthy();
-    // Section prompts all follow the mono "$ ~/…" convention.
-    for (const prompt of Object.values(ui.prompts)) {
-      expect(prompt).toMatch(/^\$ ~\//);
-    }
-    expect(ui.pipeline.status).toBeTruthy();
+    // Section labels are quiet `~/section` paths, never `$ ~/…` shell prompts.
+    expect(ui.sectionLabels).toEqual({
+      about: "~/about",
+      tools: "~/tools",
+      activity: "~/activity",
+      writing: "~/writing",
+    });
     expect(ui.github.title).toBeTruthy();
     expect(ui.terminal.command).toBeTruthy();
     expect(ui.writingEmpty).toBeTruthy();
   });
 
-  it("marks exactly one pipeline stat as emphasised", () => {
-    const emphasised = siteConfig.pipeline.stats.filter((stat) => stat.emphasis);
-    expect(emphasised).toHaveLength(1);
-  });
-
-  it("links the portfolio from a hero chip", () => {
-    const portfolio = siteConfig.hero.chips.find((chip) => chip.label.startsWith("Portfolio"));
-    expect(portfolio?.href).toBe("https://charlie-c-1266.github.io/my-portfolio/");
+  it("mentions none of the retired projects in hand-authored config", () => {
+    // Posts are generated from content/blog (drafts are filtered there).
+    const text = JSON.stringify({ ...siteConfig, posts: [] }).toLowerCase();
+    expect(text).not.toContain("caniaffordthat");
+    expect(text).not.toContain("primaite");
+    expect(text).not.toContain("testingcharlie.co.uk");
   });
 });
