@@ -43,13 +43,13 @@
   "homepage": "https://github.com/Charlie-C-1266/charliecranedev#readme",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
-    "marked": "^18.4.2",
+    "marked": "^18.4.4",
     "serve": "^14.2.8",
     "typescript": "^7.1.2",
     "vitest": "^5.0.0"
